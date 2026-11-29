@@ -283,27 +283,16 @@ function exitLesson(){
 /* ============================================================
    اختبار نهاية الدرس — 10 أسئلة اختيارية
    ============================================================ */
-function startLessonQuiz(){
+function startLessonQuiz() {
   const ids = (typeof lessonQuizzes !== 'undefined' && lessonQuizzes[currentLessonId]) || [];
-  if(!ids.length){
-    toast('لا يوجد اختبار متاح لهذا الدرس بعد');
-    return;
-  }
-  lessonQuizRun = ids
-    .map(i => quizBank[i])
-    .filter(Boolean)
-    .slice(0, 10);
-
-  if(!lessonQuizRun.length){
-    toast('لا يوجد اختبار متاح لهذا الدرس بعد');
-    return;
-  }
-
+  if (!ids.length) { toast('لا يوجد اختبار متاح لهذا الدرس بعد'); return; }
+  const pool = ids.map(i => quizBank[i]).filter(Boolean);
+  if (!pool.length) { toast('لا يوجد اختبار متاح'); return; }
+  lessonQuizRun = pool.map(shuffleQuestion);
   lessonQuizIdx = 0;
   lessonQuizScore = 0;
   lessonQuizLocked = false;
   lessonQuizActive = true;
-
   drawLessonQuiz();
 }
 
@@ -458,12 +447,29 @@ $('lawSearch').addEventListener('input', renderLaws);
    ============================================================ */
 let quizRun = [], quizIndex = 0, quizScore = 0, quizLocked = false;
 
-function startQuiz(qIds){
-  if(Array.isArray(qIds) && qIds.length){
-    quizRun = qIds.map(i=>quizBank[i]).filter(Boolean);
-  } else {
-    quizRun = [...quizBank].sort(()=>Math.random()-.5).slice(0,6);
+/* خلط خيارات السؤال عشوائيًا — يحل مشكلة "الإجابة دائمًا أولى" */
+function shuffleQuestion(q) {
+  const indices = q.o.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
   }
+  return {
+    q: q.q,
+    o: indices.map(i => q.o[i]),
+    a: indices.indexOf(q.a),
+    e: q.e
+  };
+}
+
+function startQuiz(qIds) {
+  let pool;
+  if (Array.isArray(qIds) && qIds.length) {
+    pool = qIds.map(i => quizBank[i]).filter(Boolean);
+  } else {
+    pool = [...quizBank].sort(() => Math.random() - .5).slice(0, 6);
+  }
+  quizRun = pool.map(shuffleQuestion);
   quizIndex = 0;
   quizScore = 0;
   quizLocked = false;
@@ -926,11 +932,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 
 /* استدعِ renderVideos مع showPage عند فتح قسم الفيديوهات */
-const _origShowPage = window.showPage;
-window.showPage = function(page, push){
-  _origShowPage(page, push);
-  if(page === 'videos') renderVideos();
-};
+/* استدعِ renderVideos مع showPage عند فتح قسم الفيديوهات */
+document.querySelectorAll('#nav button').forEach(b => {
+  if (b.dataset.page === 'videos') {
+    b.addEventListener('click', () => setTimeout(renderVideos, 50));
+  }
+});
 
 /* تهيئة أول مرة */
 if(document.readyState !== 'loading') renderVideos();
