@@ -20,9 +20,26 @@ const topics = [
   {id:'maclaurin',name:'متسلسلة ماكلورين',en:'Maclaurin Series',icon:'Σ',source:'mentioned',desc:'توسع تايلور حول الصفر.',sheets:'بانتظار الورقة'},
   {id:'taylor',name:'متسلسلة تايلور',en:'Taylor Series',icon:'T',source:'mentioned',desc:'التوسع حول نقطة عامة.',sheets:'بانتظار الورقة'}
 ];
+const defaultLessonTabs = [
+  'افهم شكل السؤال','اختَر القاعدة','القانون بالعربي والرموز',
+  'حل خطوة بخطوة','اختبر فهمك','ملخص ومراجعة','إضافة','تطبيق موسّع'
+];
 
-const lessonTabs = ['افهم شكل السؤال','اختَر القاعدة','القانون بالعربي والرموز','حل خطوة بخطوة','اختبر فهمك','ملخص ومراجعة'];
+/* أسماء مخصصة لكل درس حسب مراحله الفعلية */
+const customLessonTabs = {
+  chain: ['افهم شكل السؤال','اختَر القاعدة','القانون بالعربي والرموز','مثال محلول','خطأ شائع','تطبيق على الضمني','تطبيق على البارامتري'],
+  implicit: ['افهم شكل السؤال','خطة الحل','القواعد بالعربي','مثال محلول','اختبر نفسك','ملخص ومراجعة'],
+  parametric: ['افهم شكل السؤال','طريقة الحل','القانون بالعربي','مثال مطابق','المشتقة الثانية','ملخص ومراجعة'],
+  logdiff: ['متى أستخدمه؟','الخطوات بالترتيب','القانون المفتاح','مثال','تأكد من فهمك','ملخص']
+};
 
+function getLessonTabs(lessonId, count){
+  const custom = customLessonTabs[lessonId];
+  if(custom && custom.length >= count){
+    return custom.slice(0, count);
+  }
+  return defaultLessonTabs.slice(0, count);
+}
 /* ============================================================
    الدروس — كل الرموز بصيغة MathJax
    ============================================================ */
@@ -118,9 +135,8 @@ chain:[
 <div class="formula-box">\\[\\dfrac{d}{dx}(u+v)^n=n(u+v)^{n-1}\\cdot(u'+v')\\]</div>
 <p><b>الصيغة السالبة:</b> عندما يكون القوس (u−v) ومشتقة الداخل (u′−v′):</p>
 <div class="formula-box">\\[\\dfrac{d}{dx}(u-v)^n=n(u-v)^{n-1}\\cdot(u'-v')\\]</div>
-= <span dir="ltr">\(8(2x-3)^3\)</span>.</div>`,
+<div class="notice"><b>مثال توضيحي:</b> <span dir="ltr">\\((2x-3)^4\\)</span> → نستخدم الصيغة السالبة: <span dir="ltr">\\(4(2x-3)^3\\cdot(2)\\)</span> = <span dir="ltr">\\(8(2x-3)^3\\)</span>.</div>`,
 `<h3>مثال</h3>
-<p><span dir="ltr">\(y=(x^2+3x+5)^4\)</span>.
 <p><span dir="ltr">\\(y=(x^2+3x+5)^4\\)</span>. مشتقة الخارج <span dir="ltr">\\(4(x^2+3x+5)^3\\)</span>، ومشتقة الداخل <span dir="ltr">\\(2x+3\\)</span>.</p>
 <div class="formula-box">\\[\\boxed{y'=4(x^2+3x+5)^3(2x+3)}\\]</div>`,
 `<h3>خطأ شائع</h3><p>لا تتوقف عند مشتقة الخارج؛ يجب ضربها في مشتقة الداخل دائمًا.</p>`,
@@ -474,7 +490,7 @@ const laws = [
 ['مشتقة اللوغاريتم الطبيعي','Natural Log','مشتقة الداخل مقسومة على الداخل.','\\((\\ln u)\'=\\dfrac{u\'}{u}\\)','عندما تكون الدالة ln لداخل موجب.'],
 ['مشتقة اللوغاريتم لأساس a','Log base a','مشتقة الداخل على (الداخل × ln a).','\\((\\log_a u)\'=\\dfrac{u\'}{u\\ln a}\\)','للأساس \\(a>0, a\\ne 1\\).'],
 ['مشتقة الدالة الأسية','Exponential','الدالة الأسية e مرفوعة للداخل، مضروبة في مشتقة الأس.','\\((e^u)\'=u\'e^u\\)','عندما تكون الدالة e مرفوعة لقوة.'],
-['مشتقة الأساس الأسى a','Power base a','مشتقة الداخل × a^u × ln a.','\\((a^u)\'=u\'a^u\\ln a\\)','للأساس \\(a>0\\).'],
+['مشتقة الأساس الأُسّي a','Power base a','مشتقة الداخل × a^u × ln a.','\\((a^u)\'=u\'a^u\\ln a\\)','للأساس \\(a>0\\).'],
 
 ['قاعدة لوبيتال','L’Hôpital','في صورتي 0/0 أو ∞/∞ ومع تحقق الشروط، يمكن اشتقاق البسط والمقام كلٌّ على حدة.','\\(\\lim\\dfrac{f(x)}{g(x)}=\\lim\\dfrac{f\'(x)}{g\'(x)}\\)','بعد التحقق من شروط النظرية.'],
 ['متسلسلة ماكلورين','Maclaurin','متسلسلة تايلور عندما يكون مركز التوسع صفرًا.','\\(f(x)=\\sum_{n=0}^{\\infty}\\dfrac{f^{(n)}(0)}{n!}\\,x^n\\)','لتقريب الدوال حول x=0.'],
@@ -490,11 +506,6 @@ const laws = [
 
 ['الاشتقاق البارامتري — المشتقة الثانية', 'Parametric — Second Derivative', 'نشتق (dy/dx) بالنسبة إلى t، ثم نقسم على (dx/dt).', '\\(\\dfrac{d^2y}{dx^2}=\\dfrac{\\dfrac{d}{dt}\\left(\\dfrac{dy}{dx}\\right)}{\\dfrac{dx}{dt}}\\)', 'عندما يُطلب حساب المشتقة الثانية لدالة بارامترية.']
 ];
-
-/* ============================================================
-   بنك الأسئلة — كل الخيارات بصيغة MathJax
-   كل عنصر: {q: السؤال, o: [خيارات], a: فهرس الصحيح, e: التفسير}
-   ============================================================ */
 /* ============================================================
    بنك الأسئلة — النسخة المُصححة
    - كل الأسئلة بصيغة MathJax
@@ -740,7 +751,211 @@ const quizBank = [
 
 {q:'مفكوك \\(e^x\\) في ماكلورين:',
  o:['\\(1+x+\\dfrac{x^2}{2!}+\\dfrac{x^3}{3!}+\\cdots\\)','\\(1-x+\\dfrac{x^2}{2!}-\\cdots\\)','\\(x+\\dfrac{x^2}{2}+\\cdots\\)','\\(1+x+x^2+x^3+\\cdots\\)'],
- a:0, e:'\\(e^x\\) كل الحدود موجبة، والمعاملات \\(1/n!\\).'}
+ a:0, e:'\\(e^x\\) كل الحدود موجبة، والمعاملات \\(1/n!\\).'}, 
+ 
+ // ===== أسئلة إضافية — الزائدية =====
+{q:'مشتقة \\(\\operatorname{sech} x\\) تساوي:',
+ o:['\\(-\\operatorname{sech} x\\tanh x\\)','\\(\\operatorname{sech} x\\tanh x\\)','\\(\\operatorname{sech}^2 x\\)','\\(-\\operatorname{csch}^2 x\\)'],
+ a:0, e:'مشتقة القاطع الزائدي سالبة \\(\\operatorname{sech}\\cdot\\tanh\\).'},
+
+{q:'مشتقة \\(\\coth x\\) تساوي:',
+ o:['\\(-\\operatorname{csch}^2 x\\)','\\(\\operatorname{csch}^2 x\\)','\\(\\operatorname{sech}^2 x\\)','\\(-\\operatorname{sech}^2 x\\)'],
+ a:0, e:'مشتقة ظل التمام الزائدي سالبة مربع قاطع التمام الزائدي.'},
+
+{q:'مشتقة \\(\\operatorname{csch} x\\) تساوي:',
+ o:['\\(-\\operatorname{csch} x\\coth x\\)','\\(\\operatorname{csch} x\\coth x\\)','\\(-\\operatorname{csch}^2 x\\)','\\(\\operatorname{sech} x\\tanh x\\)'],
+ a:0, e:'مشتقة قاطع التمام الزائدي سالبة \\(\\operatorname{csch}\\cdot\\coth\\).'},
+
+{q:'مشتقة \\(\\sinh^{-1}(x)\\) تساوي:',
+ o:['\\(\\dfrac{1}{\\sqrt{1+x^2}}\\)','\\(\\dfrac{1}{\\sqrt{x^2-1}}\\)','\\(\\dfrac{1}{1-x^2}\\)','\\(\\dfrac{1}{1+x^2}\\)'],
+ a:0, e:'\\((\\sinh^{-1}u)\'=u\'/\\sqrt{1+u^2}\\).'},
+
+{q:'مشتقة \\(\\cosh^{-1}(x)\\) تساوي:',
+ o:['\\(\\dfrac{1}{\\sqrt{x^2-1}}\\)','\\(\\dfrac{1}{\\sqrt{1+x^2}}\\)','\\(\\dfrac{1}{1-x^2}\\)','\\(\\dfrac{1}{x}\\)'],
+ a:0, e:'\\((\\cosh^{-1}u)\'=u\'/\\sqrt{u^2-1}\\) للمجال \\(u>1\\).'},
+
+// ===== أسئلة إضافية — مشتقات عليا =====
+{q:'إذا \\(y=x^3-2x\\)، فإن \\(y\'\'\'\\) (الثالثة) تساوي:',
+ o:['\\(6\\)','\\(0\\)','\\(6x\\)','\\(3x^2\\)'],
+ a:0, e:'\\(y\'=3x^2-2\\)، \\(y\'\'=6x\\)، \\(y\'\'\'=6\\).'},
+
+{q:'إذا \\(y=\\sin(2x)\\)، فإن \\(y\'\'\\) تساوي:',
+ o:['\\(-4\\sin(2x)\\)','\\(-2\\sin(2x)\\)','\\(4\\cos(2x)\\)','\\(2\\cos(2x)\\)'],
+ a:0, e:'\\(y\'=2\\cos(2x)\\)، \\(y\'\'=-4\\sin(2x)\\).'},
+
+{q:'إذا \\(y=\\cos(x)\\)، فإن \\(y\'\'\\) تساوي:',
+ o:['\\(-\\cos(x)\\)','\\(\\cos(x)\\)','\\(\\sin(x)\\)','\\(-\\sin(x)\\)'],
+ a:0, e:'\\(y\'=-\\sin x\\)، \\(y\'\'=-\\cos x\\).'},
+
+{q:'إذا \\(y=\\ln x\\)، فإن \\(y\'\'\\) تساوي:',
+ o:['\\(-\\dfrac{1}{x^2}\\)','\\(\\dfrac{1}{x^2}\\)','\\(-\\dfrac{1}{x}\\)','\\(\\dfrac{1}{x}\\)'],
+ a:0, e:'\\(y\'=1/x\\)، \\(y\'\'=-1/x^2\\).'},
+
+{q:'إذا \\(y=\\sin x\\)، فإن \\(y^{(n)}\\) تتبع دورة كل:',
+ o:['4 مشتقات','2 مشتقتين','3 مشتقات','6 مشتقات'],
+ a:0, e:'\\(\\sin\\to\\cos\\to-\\sin\\to-\\cos\\to\\sin\\) — دورة كل 4.'},
+
+{q:'إذا \\(y=\\cos x\\)، فإن \\(y^{(n)}\\) تتبع دورة كل:',
+ o:['4 مشتقات','2 مشتقتين','3 مشتقات','6 مشتقات'],
+ a:0, e:'دورة \\(\\cos\\to-\\sin\\to-\\cos\\to\\sin\\to\\cos\\) — كل 4.'},
+
+// ===== أسئلة إضافية — ضمني =====
+{q:'إذا كانت \\(x^2+y^2=25\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(-\\dfrac{x}{y}\\)','\\(\\dfrac{x}{y}\\)','\\(-\\dfrac{y}{x}\\)','\\(\\dfrac{2x}{2y}\\)'],
+ a:0, e:'\\(2x+2yy\'=0\\to y\'=-x/y\\).'},
+
+{q:'إذا كانت \\(\\sin y=x\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{1}{\\cos y}\\)','\\(\\cos y\\)','\\(-\\cos y\\)','\\(\\dfrac{1}{\\sin y}\\)'],
+ a:0, e:'\\(\\cos y\\cdot y\'=1\\to y\'=1/\\cos y\\).'},
+
+{q:'إذا كانت \\(\\cos y=x^2\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(-\\dfrac{2x}{\\sin y}\\)','\\(\\dfrac{2x}{\\sin y}\\)','\\(-2x\\sin y\\)','\\(2x\\cos y\\)'],
+ a:0, e:'\\(-\\sin y\\cdot y\'=2x\\to y\'=-2x/\\sin y\\).'},
+
+{q:'إذا كانت \\(e^{xy}=x+y\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{1-ye^{xy}}{xe^{xy}-1}\\)','\\(\\dfrac{1+e^{xy}}{1-e^{xy}}\\)','\\(\\dfrac{xe^{xy}}{ye^{xy}}\\)','\\(\\dfrac{1-y}{x-1}\\)'],
+ a:0, e:'\\(e^{xy}(y+xy\')=1+y\'\\to y\'(xe^{xy}-1)=1-ye^{xy}\\).'},
+
+{q:'إذا كانت \\(\\ln(xy)=x\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(y(x-1)/x\\)','\\(y/x\\)','\\(x/y\\)','\\(y(1-x)/x\\)'],
+ a:0, e:'\\(\\dfrac{1}{xy}(y+xy\')=1\\to y\'=\\dfrac{xy-y}{x}=\\dfrac{y(x-1)}{x}\\).'},
+
+{q:'إذا كانت \\(\\tan y=x^3\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{3x^2}{\\sec^2 y}\\)','\\(\\dfrac{3x^2}{1+x^2}\\)','\\(\\dfrac{x^3}{\\sec^2 y}\\)','\\(3x^2\\sec^2 y\\)'],
+ a:0, e:'\\(\\sec^2 y\\cdot y\'=3x^2\\to y\'=3x^2/\\sec^2 y\\).'},
+
+{q:'إذا كانت \\(x^3+y^3=6xy\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{2y-x^2}{y^2-2x}\\)','\\(\\dfrac{x^2-2y}{y^2-2x}\\)','\\(\\dfrac{2x-y^2}{x^2-2y}\\)','\\(\\dfrac{y^2-2x}{2y-x^2}\\)'],
+ a:0, e:'\\(3x^2+3y^2y\'=6y+6xy\'\\to y\'(3y^2-6x)=6y-3x^2\\to y\'=\\dfrac{2y-x^2}{y^2-2x}\\).'},
+
+{q:'إذا كانت \\(xy^2=x+y\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{1-y^2}{2xy-1}\\)','\\(\\dfrac{y^2-1}{2xy+1}\\)','\\(\\dfrac{1+y^2}{2xy+1}\\)','\\(\\dfrac{y^2}{2xy}\\)'],
+ a:0, e:'\\(y^2+2xyy\'=1+y\'\\to y\'(2xy-1)=1-y^2\\to y\'=\\dfrac{1-y^2}{2xy-1}\\).'},
+
+// ===== أسئلة إضافية — بارامتري =====
+{q:'إذا \\(x=\\sin t, y=\\cos t\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(-\\tan t\\)','\\(\\tan t\\)','\\(-\\cot t\\)','\\(\\dfrac{\\cos t}{\\sin t}\\)'],
+ a:0, e:'\\((dy/dt)/(dx/dt)=-\\sin t/\\cos t=-\\tan t\\).'},
+
+{q:'إذا \\(x=\\cos t, y=\\sin t\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(-\\cot t\\)','\\(\\cot t\\)','\\(-\\tan t\\)','\\(\\tan t\\)'],
+ a:0, e:'\\((\\cos t)/(-\\sin t)=-\\cot t\\).'},
+
+{q:'إذا \\(x=e^t, y=e^{2t}\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(2e^t\\)','\\(e^t\\)','\\(2e^{2t}\\)','\\(e^{2t}\\)'],
+ a:0, e:'\\((2e^{2t})/(e^t)=2e^t\\).'},
+
+{q:'إذا \\(x=\\ln t, y=t^2\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(2t^2\\)','\\(2t\\)','\\(t^2\\)','\\(2/t\\)'],
+ a:0, e:'\\((2t)/(1/t)=2t^2\\).'},
+
+{q:'إذا \\(x=t^2, y=t^3+t\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\dfrac{3t^2+1}{2t}\\)','\\(\\dfrac{3t+1}{2}\\)','\\(\\dfrac{3t^2}{2t}\\)','\\(\\dfrac{t^3}{t^2}\\)'],
+ a:0, e:'\\((3t^2+1)/(2t)\\).'},
+
+{q:'إذا \\(x=2\\sin t, y=2\\cos t\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(-\\tan t\\)','\\(\\tan t\\)','\\(-\\cot t\\)','\\(\\cot t\\)'],
+ a:0, e:'\\((dy/dt)/(dx/dt)=(-2\\sin t)/(2\\cos t)=-\\tan t\\).'},
+
+{q:'إذا \\(x=\\sec t, y=\\tan t\\)، فإن \\(\\dfrac{dy}{dx}\\) تساوي:',
+ o:['\\(\\csc t\\)','\\(\\sin t\\)','\\(\\cos t\\)','\\(\\sec t\\)'],
+ a:0, e:'\\((\\sec^2 t)/(\\sec t\\tan t)=\\sec t/\\tan t=\\csc t\\).'},
+
+{q:'لإيجاد المشتقة الثانية في الدوال البارامترية:',
+ o:['نشتق (dy/dx) بالنسبة إلى t ثم نقسم على (dx/dt)','نشتق (dy/dx) مباشرة','نشتق y و x مرتين','نربّع (dy/dx)'],
+ a:0, e:'\\(\\dfrac{d^2y}{dx^2}=\\dfrac{d(dy/dx)/dt}{dx/dt}\\).'},
+
+// ===== أسئلة إضافية — لوغاريتمي =====
+{q:'لاستخدام الاشتقاق اللوغاريتمي في \\(y=x^x\\)، أول خطوة هي:',
+ o:['أخذ ln للطرفين','رفع الطرفين لأس','اشتقاق x مباشرة','تعويض x=1'],
+ a:0, e:'\\(\\ln y=x\\ln x\\)، ثم نشتق ضمنيًا.'},
+
+{q:'إذا \\(y=x^{\\sin x}\\)، فإن أول خطوة صحيحة هي:',
+ o:['\\(\\ln y=\\sin x\\cdot\\ln x\\)','\\(y=\\sin x\\cdot x\\)','\\(y\'=x^{\\sin x}\\)','\\(\\ln y=x\\sin x\\)'],
+ a:0, e:'نأخذ ln للطرفين ثم نستخدم خواص اللوغاريتم.'},
+
+{q:'إذا \\(y=(\\sin x)^x\\)، فإن أول خطوة صحيحة هي:',
+ o:['\\(\\ln y=x\\ln(\\sin x)\\)','\\(y\'=x(\\sin x)^{x-1}\\)','\\(\\ln y=\\sin(x\\ln x)\\)','\\(y=\\sin(x^x)\\)'],
+ a:0, e:'نأخذ ln للطرفين.'},
+
+{q:'الاشتقاق اللوغاريتمي يُستخدم عند:',
+ o:['وجود متغير في الأس أو حاصل ضرب وقوى معقدة','فقط كثيرات الحدود','فقط الدوال المثلثية','فقط الجذور'],
+ a:0, e:'عندما يصعب اشتقاق الدالة مباشرة.'},
+
+// ===== أسئلة إضافية — لوبيتال =====
+{q:'\\(\\lim_{x\\to 0}\\dfrac{e^x-1}{x}\\) تساوي:',
+ o:['\\(1\\)','\\(0\\)','\\(e\\)','\\(\\infty\\)'],
+ a:0, e:'صورة 0/0؛ لوبيتال: \\(e^x/1\\to 1\\).'},
+
+{q:'\\(\\lim_{x\\to\\infty}\\dfrac{\\ln x}{x}\\) تساوي:',
+ o:['\\(0\\)','\\(1\\)','\\(\\infty\\)','\\(e\\)'],
+ a:0, e:'صورة ∞/∞؛ لوبيتال: \\((1/x)/1\\to 0\\).'},
+
+{q:'\\(\\lim_{x\\to 0}\\dfrac{1-\\cos x}{x^2}\\) تساوي:',
+ o:['\\(\\dfrac{1}{2}\\)','\\(1\\)','\\(0\\)','\\(2\\)'],
+ a:0, e:'0/0؛ لوبيتال مرتين: \\(\\sin x/(2x)\\to 1/2\\).'},
+
+{q:'\\(\\lim_{x\\to\\infty}\\dfrac{e^x}{x}\\) تساوي:',
+ o:['\\(\\infty\\)','\\(0\\)','\\(1\\)','\\(e\\)'],
+ a:0, e:'∞/∞؛ لوبيتال: \\(e^x/1\\to\\infty\\).'},
+
+{q:'\\(\\lim_{x\\to 1}\\dfrac{\\ln x}{x-1}\\) تساوي:',
+ o:['\\(1\\)','\\(0\\)','\\(\\infty\\)','\\(e\\)'],
+ a:0, e:'0/0؛ لوبيتال: \\((1/x)/1\\to 1\\).'},
+
+{q:'\\(\\lim_{x\\to 0^+}x\\ln x\\) تساوي:',
+ o:['\\(0\\)','\\(1\\)','\\(-\\infty\\)','\\(\\infty\\)'],
+ a:0, e:'صورة \\(0\\cdot\\infty\\) → نحوّلها إلى \\(\\dfrac{\\ln x}{1/x}\\) ثم لوبيتال → 0.'},
+
+{q:'\\(\\lim_{x\\to 0}\\dfrac{x-\\sin x}{x^3}\\) تساوي:',
+ o:['\\(\\dfrac{1}{6}\\)','\\(\\dfrac{1}{3}\\)','\\(\\dfrac{1}{2}\\)','\\(1\\)'],
+ a:0, e:'0/0؛ لوبيتال ثلاث مرات: \\((1-\\cos x)/(3x^2)\\to \\sin x/(6x)\\to 1/6\\).'},
+
+{q:'\\(\\lim_{x\\to 0}\\dfrac{\\tan x}{x}\\) تساوي:',
+ o:['\\(1\\)','\\(0\\)','\\(\\infty\\)','\\(\\pi\\)'],
+ a:0, e:'0/0؛ لوبيتال: \\(\\sec^2 x/1\\to 1\\).'},
+
+// ===== أسئلة إضافية — متسلسلات =====
+{q:'مفكوك \\(\\cos x\\) في ماكلورين:',
+ o:['\\(1-\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}-\\cdots\\)','\\(x-\\dfrac{x^3}{3!}+\\cdots\\)','\\(1+x+\\dfrac{x^2}{2!}+\\cdots\\)','\\(x+\\dfrac{x^2}{2}+\\cdots\\)'],
+ a:0, e:'\\(\\cos\\) دالة زوجية؛ حدودها الزوجية فقط بإشارات متبادلة.'},
+
+{q:'مفكوك \\(\\ln(1+x)\\) في ماكلورين:',
+ o:['\\(x-\\dfrac{x^2}{2}+\\dfrac{x^3}{3}-\\cdots\\)','\\(x+\\dfrac{x^2}{2}+\\dfrac{x^3}{3}+\\cdots\\)','\\(1+x+x^2+\\cdots\\)','\\(x-\\dfrac{x^3}{3!}+\\cdots\\)'],
+ a:0, e:'\\(\\ln(1+x)=\\sum_{n=1}^{\\infty}\\dfrac{(-1)^{n+1}x^n}{n}\\).'},
+
+{q:'مفكوك \\(\\dfrac{1}{1-x}\\) في ماكلورين:',
+ o:['\\(1+x+x^2+x^3+\\cdots\\)','\\(1-x+x^2-x^3+\\cdots\\)','\\(x+x^2+x^3+\\cdots\\)','\\(1+x+x^2/2+\\cdots\\)'],
+ a:0, e:'متسلسلة هندسية بنسبة x.'},
+
+{q:'مفكوك \\(e^{-x}\\) في ماكلورين:',
+ o:['\\(1-x+\\dfrac{x^2}{2!}-\\dfrac{x^3}{3!}+\\cdots\\)','\\(1+x+\\dfrac{x^2}{2!}+\\cdots\\)','\\(x-\\dfrac{x^2}{2}+\\cdots\\)','\\(-1+x-\\dfrac{x^2}{2}+\\cdots\\)'],
+ a:0, e:'نعوّض \\(-x\\) في مفكوك \\(e^x\\).'},
+
+{q:'مفكوك \\(\\sinh x\\) في ماكلورين:',
+ o:['\\(x+\\dfrac{x^3}{3!}+\\dfrac{x^5}{5!}+\\cdots\\)','\\(x-\\dfrac{x^3}{3!}+\\cdots\\)','\\(1+\\dfrac{x^2}{2!}+\\cdots\\)','\\(x+\\dfrac{x^2}{2}+\\cdots\\)'],
+ a:0, e:'\\(\\sinh\\) دالة فردية بحدود موجبة (بلا تبادل إشارة).'},
+
+{q:'مفكوك \\(\\cosh x\\) في ماكلورين:',
+ o:['\\(1+\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}+\\cdots\\)','\\(1-\\dfrac{x^2}{2!}+\\cdots\\)','\\(x+\\dfrac{x^3}{3!}+\\cdots\\)','\\(x+\\dfrac{x^2}{2}+\\cdots\\)'],
+ a:0, e:'\\(\\cosh\\) دالة زوجية بحدود موجبة.'},
+
+// ===== أسئلة إضافية — تايلور =====
+{q:'متسلسلة تايلور حول \\(a=1\\) تستخدم القوى:',
+ o:['\\((x-1)^n\\)','\\(x^n\\)','\\((x+1)^n\\)','\\(1^n\\)'],
+ a:0, e:'الحد العام \\((x-a)^n\\)، مع \\(a=1\\).'},
+
+{q:'متسلسلة تايلور حول \\(a=2\\) تستخدم القوى:',
+ o:['\\((x-2)^n\\)','\\(x^n\\)','\\((x+2)^n\\)','\\(2^n\\)'],
+ a:0, e:'\\((x-a)^n\\) مع \\(a=2\\).'},
+
+{q:'مفكوك \\(\\ln x\\) حول \\(a=1\\) يبدأ بـ:',
+ o:['\\((x-1)-\\dfrac{(x-1)^2}{2}+\\cdots\\)','\\(x-\\dfrac{x^2}{2}+\\cdots\\)','\\(1+(x-1)+\\cdots\\)','\\((x-1)+\\dfrac{(x-1)^2}{2}+\\cdots\\)'],
+ a:0, e:'\\(\\ln x=\\ln(1+(x-1))\\) → نستخدم مفكوك \\(\\ln(1+u)\\) مع \\(u=x-1\\).'},
+
+{q:'مفكوك \\(e^x\\) حول \\(a=1\\) يبدأ بـ:',
+ o:['\\(e\\left[1+(x-1)+\\dfrac{(x-1)^2}{2!}+\\cdots\\right]\\)','\\(1+x+x^2/2+\\cdots\\)','\\(e(1+x+x^2+\\cdots)\\)','\\((x-1)+\\cdots\\)'],
+ a:0, e:'\\(f^{(n)}(1)=e\\) لكل n → المعاملات \\(e/n!\\).'}
 ];
 
 /* ============================================================
@@ -765,10 +980,31 @@ const Q = {
   implicit_y2:48, implicit_xy:49, param_2t:50, param_t2t3:51,
   // نهايات ومتسلسلات
   lhopital:52, lim_sinx_x:53, maclaurin_a0:54, taylor_general:55, sin_series:56, e_series:57
+  ,
+  // زائدية إضافية
+  new_sech:58, new_coth:59, new_csch:60, new_inv_sinh:61, new_inv_cosh:62,
+  // مشتقات عليا إضافية
+  new_y3_poly:63, new_y2_sin:64, new_y2_cos:65, new_y2_ln:66, new_yn_sin:67, new_yn_cos:68,
+  // ضمني إضافي
+  new_implicit_x2y2:69, new_implicit_siny:70, new_implicit_cosy:71,
+  new_implicit_e_xy:72, new_implicit_ln_xy:73, new_implicit_tany:74,
+  new_implicit_x3y:75, new_implicit_xy2:76,
+  // بارامتري إضافي
+  new_param_sin:77, new_param_cos:78, new_param_e:79, new_param_ln:80,
+  new_param_t_sq:81, new_param_2_sin:82, new_param_sec:83, new_param_2nd:84,
+  // لوغاريتمي إضافي
+  new_logdiff_x_x:85, new_logdiff_x_sinx:86, new_logdiff_sinx_x:87, new_logdiff_xx:88,
+  // لوبيتال إضافي
+  new_lhopital_0_0:89, new_lhopital_inf:90, new_lhopital_1_cos:91,
+  new_lhopital_e:92, new_lhopital_ln:93, new_lhopital_x_lnx:94,
+  new_lhopital_x_sinx:95, new_lhopital_tan:96,
+  // ماكلورين إضافي
+  new_maclaurin_cos:97, new_maclaurin_ln:98, new_maclaurin_1_1x:99,
+  new_maclaurin_e_neg:100, new_maclaurin_sinh:101, new_maclaurin_cosh:102,
+  // تايلور إضافي
+  new_taylor_a1:103, new_taylor_a2:104, new_taylor_ln_a1:105, new_taylor_e_a1:106 
 };
-/* ============================================================
-   اختبارات نهاية الدروس — كل درس 10 أسئلة من نفس عائلته
-   ============================================================ */
+
 const lessonQuizzes = {
   basic: [
     Q.power, Q.inv_x, Q.sqrt, Q.cbrt, Q.product_xsin,
@@ -780,7 +1016,7 @@ const lessonQuizzes = {
   ],
   inverse: [
     Q.asin, Q.acos, Q.atan, Q.acot, Q.asec,
-    Q.acsc, Q.atan_x2, Q.asin_3x, Q.atan_5x, Q.chain_sin_x2
+    Q.acsc, Q.atan_x2, Q.asin_3x, Q.atan_5x, Q.chain_3x1
   ],
   chain: [
     Q.chain_3x1, Q.chain_desc, Q.chain_sin_x2, Q.chain_e_sin,
@@ -792,56 +1028,55 @@ const lessonQuizzes = {
   ],
   hyper: [
     Q.sinh_d, Q.cosh_d, Q.tanh_d, Q.sinh_4x, Q.tanh_2x,
-    Q.e_x, Q.e_2x, Q.ln_x, Q.chain_e_sin, Q.yn_e3x
+    Q.new_sech, Q.new_coth, Q.new_csch, Q.new_inv_sinh, Q.new_inv_cosh
   ],
   second: [
-    Q.y2_x4, Q.y3_e, Q.y4_sin, Q.yn_e3x, Q.power,
-    Q.product_xsin, Q.chain_pow10, Q.e_x, Q.ln_x, Q.sin_d
+    Q.y2_x4, Q.y3_e, Q.y4_sin, Q.yn_e3x,
+    Q.new_y3_poly, Q.new_y2_sin, Q.new_y2_cos, Q.new_y2_ln,
+    Q.new_yn_sin, Q.new_yn_cos
   ],
   proof: [
     Q.power, Q.product_rule, Q.quotient_simple, Q.chain_desc,
     Q.chain_pow10, Q.product_xsin, Q.quotient_2x, Q.inv_x, Q.sqrt, Q.cbrt
   ],
   implicit: [
-    Q.implicit_y2, Q.implicit_xy, Q.chain_pow10, Q.product_xsin,
-    Q.chain_e_sin, Q.ln_x2p1, Q.sin_cubed, Q.e_2x, Q.atan_x2, Q.quotient_2x
+    Q.implicit_y2, Q.implicit_xy,
+    Q.new_implicit_x2y2, Q.new_implicit_siny, Q.new_implicit_cosy,
+    Q.new_implicit_e_xy, Q.new_implicit_ln_xy, Q.new_implicit_tany,
+    Q.new_implicit_x3y, Q.new_implicit_xy2
   ],
   parametric: [
-    Q.param_2t, Q.param_t2t3, Q.implicit_xy, Q.implicit_y2,
-    Q.chain_desc, Q.sin_d, Q.e_x, Q.ln_x, Q.tan_d, Q.power
+    Q.param_2t, Q.param_t2t3,
+    Q.new_param_sin, Q.new_param_cos, Q.new_param_e, Q.new_param_ln,
+    Q.new_param_t_sq, Q.new_param_2_sin, Q.new_param_sec, Q.new_param_2nd
   ],
   logdiff: [
     Q.ln_x, Q.ln_5x, Q.ln_x2p1, Q.log10, Q.x3_lnx,
-    Q.chain_e_sin, Q.e_x, Q.e_2x, Q.a_x, Q.atan_x2
+    Q.chain_e_sin, Q.new_logdiff_x_x, Q.new_logdiff_x_sinx,
+    Q.new_logdiff_sinx_x, Q.new_logdiff_xx
   ],
   higher: [
-    Q.y2_x4, Q.y3_e, Q.y4_sin, Q.yn_e3x, Q.e_x,
-    Q.e_2x, Q.sin_d, Q.cos_d, Q.ln_x, Q.power
+    Q.y2_x4, Q.y3_e, Q.y4_sin, Q.yn_e3x,
+    Q.new_y3_poly, Q.new_y2_sin, Q.new_y2_cos, Q.new_y2_ln,
+    Q.new_yn_sin, Q.new_yn_cos
   ],
   lhopital: [
-    Q.lhopital, Q.lim_sinx_x, Q.sin_d, Q.cos_d, Q.tan_d,
-    Q.e_x, Q.ln_x, Q.power, Q.chain_3x1, Q.product_rule
+    Q.lhopital, Q.lim_sinx_x,
+    Q.new_lhopital_0_0, Q.new_lhopital_inf, Q.new_lhopital_1_cos,
+    Q.new_lhopital_e, Q.new_lhopital_ln, Q.new_lhopital_x_lnx,
+    Q.new_lhopital_x_sinx, Q.new_lhopital_tan
   ],
   maclaurin: [
     Q.maclaurin_a0, Q.sin_series, Q.e_series, Q.taylor_general,
-    Q.lim_sinx_x, Q.e_x, Q.sin_d, Q.cos_d, Q.power, Q.ln_x
+    Q.new_maclaurin_cos, Q.new_maclaurin_ln, Q.new_maclaurin_1_1x,
+    Q.new_maclaurin_e_neg, Q.new_maclaurin_sinh, Q.new_maclaurin_cosh
   ],
   taylor: [
     Q.taylor_general, Q.maclaurin_a0, Q.sin_series, Q.e_series,
-    Q.lim_sinx_x, Q.e_x, Q.e_2x, Q.power, Q.sin_d, Q.cos_d
+    Q.new_taylor_a1, Q.new_taylor_a2, Q.new_taylor_ln_a1,
+    Q.new_taylor_e_a1, Q.new_maclaurin_cos, Q.new_maclaurin_ln
   ]
 };
-/* ============================================================
-   فيديوهات قائمة التشغيل — مرتبة بالتسلسل
-   ملاحظة مهمة: املأ الحقول title/desc/type من قائمة التشغيل الفعلية.
-   كل عنصر: { id, title, desc, type, ytId }
-   - ytId = معرف الفيديو على YouTube (الجزء بعد v= أو بعد youtu.be/)
-   - type = مفتاح التصنيف من قائمة videoFilter
-   ============================================================ */
-/* ============================================================
-   فيديوهات قائمة التشغيل — العناوين والروابط الفعلية
-   الترتيب: ترتيب الشرح المنطقي (من الأساسيات إلى المتسلسلات)
-   ============================================================ */
 const playlistId = 'PLYvBQARQqTs0xz4oojhdpYwoPEhmJujmM';
 
 const videos = [
