@@ -501,9 +501,6 @@ body.f-NotoKufi{font-family:'Noto Kufi Arabic',sans-serif}
 body.f-IBMPlex{font-family:'IBM Plex Sans Arabic',sans-serif}
 body.f-Readex{font-family:'Readex Pro',sans-serif}
 body.f-system{font-family:system-ui,-apple-system,sans-serif}
-
-/* hide legacy unused */
-#themeBtn,#exportTop,#page-progress{display:none!important}
 /* ============================================================
    LESSON END PANEL + LESSON QUIZ
    ============================================================ */
@@ -799,7 +796,7 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
 <!-- STUDY -->
 <section class="page" id="page-study">
   <h1 class="page-title">غرفة المذاكرة</h1>
-  <h2 id="activeLessonTitle" class="page-sub" style="color:var(--accent);font-weight:700">اختر درسًا للبدء</h2>
+  <h2 id="activeLessonTitle" style="color:var(--accent);font-weight:700;margin:0 0 15px;font-size:19px;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel)">اختر درسًا للبدء</h2>
   <p class="page-sub">تعرّف نوع السؤال أولًا، ثم اختر القانون، وشاهد كل خطوة وسببها.</p>
   <div class="lesson-layout">
     <div class="lesson-list" id="lessonTabs"></div>
@@ -825,7 +822,9 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
     <div class="stat"><small>آخر نتيجة</small><strong id="lastScore">—</strong></div>
   </div>
 
-  <div class="card" id="quizBox" style="margin-top:15px">
+  <div id="testCatalog" class="test-catalog"></div>
+
+<div class="card" id="quizBox" style="margin-top:15px">
     <div class="topic-top">
       <span class="tag ready">تدريب تفاعلي</span>
       <span class="muted" id="quizProgress">السؤال 1</span>
@@ -887,7 +886,7 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
       <button class="btn" data-insert="tanh(x)">tanh</button>
       <button class="btn" data-insert="sqrt(x)">√</button>
       <button class="btn" data-insert="ln(x)">ln</button>
-      <button class="btn" data-insert="e^x">eˣ</button>
+      <button class="btn" data-insert="exp(x)">eˣ</button>
       <button class="btn" data-insert="pi">π</button>
     </div>
     <div class="calc-grid" id="calcKeys">
@@ -933,23 +932,24 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
     <div class="notice">جارٍ تحميل قائمة الفيديوهات...</div>
   </div>
 
-  <!-- مشغل الفيديو المدمج -->
-  <div id="videoPlayerModal" class="video-modal" hidden onclick="if(event.target===this)closeVideoPlayer()">
-    <div class="video-modal-box" role="dialog" aria-modal="true">
-      <div class="video-modal-head">
-        <h3 id="videoPlayerTitle">تشغيل الفيديو</h3>
-        <button class="icon-btn" onclick="closeVideoPlayer()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="video-modal-frame">
-        <iframe id="videoPlayerFrame" src="" title="مشغل الفيديو" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-      <div class="video-modal-foot">
-        <a id="videoPlayerYTLink" class="btn" href="#" target="_blank" rel="noopener">فتح في YouTube ↗</a>
-        <button class="btn" onclick="closeVideoPlayer()">إغلاق</button>
-      </div>
+</section>
+
+<!-- VIDEO PLAYER MODAL — خارج صفحة الفيديوهات لضمان z-index -->
+<div id="videoPlayerModal" class="video-modal" hidden onclick="if(event.target===this)closeVideoPlayer()">
+  <div class="video-modal-box" role="dialog" aria-modal="true">
+    <div class="video-modal-head">
+      <h3 id="videoPlayerTitle">تشغيل الفيديو</h3>
+      <button class="icon-btn" onclick="closeVideoPlayer()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="video-modal-frame">
+      <iframe id="videoPlayerFrame" src="" title="مشغل الفيديو" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="video-modal-foot">
+      <a id="videoPlayerYTLink" class="btn" href="#" target="_blank" rel="noopener">فتح في YouTube ↗</a>
+      <button class="btn" onclick="closeVideoPlayer()">إغلاق</button>
     </div>
   </div>
-</section>
+</div>
 <!-- NOTES -->
 <section class="page" id="page-notes">
   <h1 class="page-title">ملاحظاتي</h1>
