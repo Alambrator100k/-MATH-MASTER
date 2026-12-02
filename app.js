@@ -81,11 +81,16 @@ function showPage(page, pushHistory = true){
   typeset(target);
 
   // history management
-  if(pushHistory && !isPopping){
-    history.pushState({page}, '', '#'+page);
+  if (pushHistory && !isPopping) {
+    history.pushState({ page }, '', '#' + page);
   }
   currentPage = page;
-}
+  
+  // عرض الفيديوهات عند فتح القسم
+  if (page === 'videos' && typeof renderVideos === 'function') {
+    setTimeout(renderVideos, 30);
+  }
+  }
 
 /* Handle back button (hardware/gesture) */
 window.addEventListener('popstate', e=>{
@@ -193,11 +198,11 @@ function openTopic(id){
 
   lessonQuizActive = false;
 
-  tabs.innerHTML = lessonTabs.map((x,i)=>
-    `<button class="${i===0?'selected':''}" data-tab="${i}">
-       <span class="tab-number">0${i+1}</span>${x}
-     </button>`
-  ).join('');
+tabs.innerHTML = getLessonTabs(id, content.length).map((x, i) =>
+  `<button class="${i===0?'selected':''}" data-tab="${i}">
+     <span class="tab-number">0${i+1}</span>${x}
+   </button>`
+).join('');
 
   function draw(i){
     if(i < 0 || i >= content.length) return;
@@ -259,9 +264,12 @@ function openTopic(id){
     b.addEventListener('click', ()=>draw(Number(b.dataset.tab)));
   });
 
-  draw(0);
-}
-
+  // استئناف من المرحلة المحفوظة لنفس الدرس
+  const startStep = (state.lastTopic === id && Number.isInteger(state.lastStep) && state.lastStep < content.length && state.lastStep >= 0) ?
+    state.lastStep :
+    0;
+  draw(startStep);
+  }
 /* ---------- الخروج من الدرس ---------- */
 function exitLesson(){
   currentLessonId = null;
@@ -412,16 +420,15 @@ function finishLessonQuiz(){
   updateStats();
 }
 
-function cancelLessonQuiz(){
-  if(!lessonQuizActive) return;
-  if(!confirm('هل تريد إلغاء الاختبار والعودة لنهاية الدرس؟')) return;
+function cancelLessonQuiz() {
+  if (!lessonQuizActive) return;
+  if (!confirm('هل تريد إلغاء الاختبار والعودة لنهاية الدرس؟')) return;
   lessonQuizActive = false;
-  // ارجع لآخر جزء من الدرس
-  openTopic(currentLessonId);
-  // انتقل لآخر جزء
   const content = lessons[currentLessonId];
-  if(content && content.length){
+  if (content && content.length) {
     window.lessonStep(content.length - 1);
+  } else {
+    exitLesson();
   }
 }
 /* ============================================================
@@ -845,9 +852,9 @@ $('menuBtn').onclick = ()=> $('sidebar').classList.toggle('open');
   }
 
   // Re-open last topic if saved
-  if(state.lastTopic && lessons[state.lastTopic]){
+//  if(state.lastTopic && lessons[state.lastTopic]){
     // we don't auto-open to avoid jump; user can navigate
-  }
+  //}
 })();
 /* ============================================================
    VIDEOS — عرض القائمة + المشغل المدمج
@@ -932,7 +939,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 
 /* استدعِ renderVideos مع showPage عند فتح قسم الفيديوهات */
-/* استدعِ renderVideos مع showPage عند فتح قسم الفيديوهات */
 document.querySelectorAll('#nav button').forEach(b => {
   if (b.dataset.page === 'videos') {
     b.addEventListener('click', () => setTimeout(renderVideos, 50));
@@ -942,3 +948,24 @@ document.querySelectorAll('#nav button').forEach(b => {
 /* تهيئة أول مرة */
 if(document.readyState !== 'loading') renderVideos();
 else document.addEventListener('DOMContentLoaded', renderVideos);
+/* ============================================================
+   إخفاء القائمة الجانبية عند الضغط في أي مكان بالشاشة
+   ============================================================ */
+document.addEventListener('click', (e)=>{
+  const sidebar = $('sidebar');
+  if(!sidebar || !sidebar.classList.contains('open')) return;
+
+  // لا تُخفِ إذا كان الضغط داخل السايدبار أو على زر القائمة
+  if(sidebar.contains(e.target)) return;
+  if(e.target.closest('#menuBtn')) return;
+
+  sidebar.classList.remove('open');
+});
+
+// إخفاء إضافي عند الضغط على Escape
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    const sidebar = $('sidebar');
+    if(sidebar) sidebar.classList.remove('open');
+  }
+});
