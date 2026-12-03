@@ -279,7 +279,7 @@ implicit:[
 <li>اشتق <span dir="ltr">\\(xy\\)</span> بقاعدة الضرب: <span dir="ltr">\\(y+xy'\\)</span>.</li>
 <li>اجمع حدود <span dir="ltr">\\(y'\\)</span> ثم اعزلها.</li>
 </ul>
-<div class="formula-box" style="font-size:1.15em;border:1px solid currentColor;display:inline-block;padding:10px 16px"><b>اشتق الطرفين</b> ← <b>اجمع حدود</b> <span dir="ltr">\\(y'\\)</span> ← <b>اعزل</b> <span dir="ltr">\\(y'\\)</span></div>`
+<div class="formula-box" dir="rtl" style="font-size:1.15em;text-align:center;padding:10px 16px"><b>اشتق الطرفين</b> ← <b>اجمع حدود</b> <span dir="ltr">\\(y'\\)</span> ← <b>اعزل</b> <span dir="ltr">\\(y'\\)</span></div>`
 ],
 
 parametric:[
