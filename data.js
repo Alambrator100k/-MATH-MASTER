@@ -279,7 +279,7 @@ implicit:[
 <li>اشتق <span dir="ltr">\\(xy\\)</span> بقاعدة الضرب: <span dir="ltr">\\(y+xy'\\)</span>.</li>
 <li>اجمع حدود <span dir="ltr">\\(y'\\)</span> ثم اعزلها.</li>
 </ul>
-<div class="formula-box">\\[\\boxed{\\text{اشتق الطرفين}\\to\\text{اجمع } y'\\to\\text{اعزل } y'}\\]</div>`
+<div class="formula-box" style="font-size:1.15em;border:1px solid currentColor;display:inline-block;padding:10px 16px"><b>اشتق الطرفين</b> ← <b>اجمع حدود</b> <span dir="ltr">\\(y'\\)</span> ← <b>اعزل</b> <span dir="ltr">\\(y'\\)</span></div>`
 ],
 
 parametric:[
@@ -328,7 +328,7 @@ logdiff:[
 <p>عندما تكون الدالة فيها متغير في الأس مثل <span dir="ltr">\\(y=x^{\\sin x}\\)</span>، أو حاصل ضرب وقوى كثيرة يصعب اشتقاقها مباشرة. الفكرة هي أخذ اللوغاريتم الطبيعي للطرفين لتسهيل الأسس والضرب.</p>`,
 `<h3>الخطوات بالترتيب</h3>
 <ol>
-<li>اكتب <span dir="ltr">\\(\\ln y=\\ln(\\text{الدالة})\\)</span>.</li>
+<li>اكتب <span dir="ltr">\\(\\ln y=\\ln f(x)\\)</span>.</li>
 <li>استخدم خواص اللوغاريتم لتحويل الأس إلى معامل.</li>
 <li>اشتق الطرفين ضمنيًا، وتذكر أن مشتقة <span dir="ltr">\\(\\ln y\\)</span> هي <span dir="ltr">\\(\\frac{y'}{y}\\)</span>.</li>
 <li>اضرب في <span dir="ltr">\\(y\\)</span> لعزل <span dir="ltr">\\(y'\\)</span>.</li>
