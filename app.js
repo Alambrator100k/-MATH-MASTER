@@ -645,29 +645,166 @@ function fmt(n){
   return Number(n.toPrecision(11)).toString();
 }
 
+/* ---------- تطبيع التعبير: ln → log (في mathjs هي الطبيعي) ---------- */
+function normExpr(s){
+  return s.replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
+          .replace(/\bln\s*\(/g,'log(').replace(/\bcosec\s*\(/g,'csc(').replace(/\barcsin\b/g,'asin')
+          .replace(/\barccos\b/g,'acos').replace(/\barctan\b/g,'atan');
+}
+
 /* Convert plain math input to LaTeX for display */
 function toLatex(expr){
-  let s = expr
-    .replace(/\*/g,'\\cdot ')
-    .replace(/\bsin\b/g,'\\sin ')
-    .replace(/\bcos\b/g,'\\cos ')
-    .replace(/\btan\b/g,'\\tan ')
-    .replace(/\bcot\b/g,'\\cot ')
-    .replace(/\bsec\b/g,'\\sec ')
-    .replace(/\bcsc\b/g,'\\csc ')
-    .replace(/\bsinh\b/g,'\\sinh ')
-    .replace(/\bcosh\b/g,'\\cosh ')
-    .replace(/\btanh\b/g,'\\tanh ')
-    .replace(/\basin\b/g,'\\sin^{-1}')
-    .replace(/\bacos\b/g,'\\cos^{-1}')
-    .replace(/\batan\b/g,'\\tan^{-1}')
-    .replace(/\bsqrt\b/g,'\\sqrt')
-    .replace(/\bln\b/g,'\\ln ')
-    .replace(/\bexp\b/g,'\\exp ')
-    .replace(/\bpi\b/g,'\\pi ')
-    .replace(/sqrt\(([^)]+)\)/g,'\\sqrt{$1}');
-  // convert fractional powers / plain divisions
-  return s;
+  try{
+    if(window.math){
+      return math.parse(expr).toTex({parenthesis:'keep'}).replace(/\\mathrm\{log\}/g,'\\ln');
+    }
+  }catch(_){}
+  return String(expr).replace(/\*/g,'\\cdot ').replace(/\bpi\b/g,'\\pi ');
+}
+
+/* ---------- تكامل غير محدد بجدول قوانين التكامل ---------- */
+function fracTex(v){
+  if(Number.isInteger(v)) return String(v);
+  const f = math.fraction(v);
+  if(Math.abs(f.n/f.d - v) > 1e-9) return String(Number(v.toPrecision(8)));
+  return (f.s<0?'-':'') + '\\frac{'+f.n+'}{'+f.d+'}';
+}
+function isConst(node){
+  let has=false; node.traverse(n=>{ if(n.isSymbolNode && n.name==='x') has=true; });
+  return !has;
+}
+function linCoef(node){            /* يتحقق أن node = a*x+b ويعيد {a,b} */
+  try{
+    const c = node.compile();
+    const f0=c.evaluate({x:0}), f1=c.evaluate({x:1}), f2=c.evaluate({x:2}), f3=c.evaluate({x:-3});
+    const a=f1-f0;
+    if(Math.abs(a)<1e-12) return null;
+    if(Math.abs(f2-f0-2*a)>1e-9 || Math.abs(f3-f0+3*a)>1e-9) return null;
+    return {a, b:f0};
+  }catch(_){ return null; }
+}
+
+/* كل حد = {c: المعامل العددي, b: صيغة TeX للجزء المتغير} */
+function scale(terms, k){ return terms && terms.map(t=>({c:t.c*k, b:t.b})); }
+function termsTex(terms){
+  let out='';
+  terms.forEach((t,i)=>{
+    if(Math.abs(t.c)<1e-14) return;
+    const neg=t.c<0, ac=Math.abs(t.c);
+    const co = Math.abs(ac-1)<1e-12 ? '' : fracTex(ac)+'\\,';
+    const piece = co + t.b;
+    if(!out) out=(neg?'-':'')+piece; else out+= (neg?' - ':' + ')+piece;
+  });
+  return out || '0';
+}
+function symInt(node, rules){
+  const T = n => n.toTex({parenthesis:'keep'}).replace(/\\mathrm\{log\}/g,'\\ln').replace(/\{\s+/g,'{').replace(/\s+\}/g,'}').trim();
+  const lp = n => '\\left('+T(n)+'\\right)';
+  const num = n => n.compile().evaluate({});
+  if(node.isParenthesisNode) return symInt(node.content, rules);
+  if(isConst(node)){
+    const v=num(node);
+    rules.push('قاعدة الثابت');
+    return (typeof v==='number' && Number.isFinite(v)) ? [{c:v,b:'x'}] : null;
+  }
+  if(node.isSymbolNode && node.name==='x'){ rules.push('قاعدة القوة'); return [{c:0.5,b:'x^{2}'}]; }
+  if(node.isOperatorNode){
+    const op=node.op, a=node.args;
+    if(op==='-' && a.length===1) return scale(symInt(a[0],rules),-1);
+    if(op==='+' && a.length===1) return symInt(a[0],rules);
+    if(op==='+'||op==='-'){
+      const l=symInt(a[0],rules), r=symInt(a[1],rules);
+      if(!l||!r) return null;
+      return l.concat(scale(r, op==='-'?-1:1));
+    }
+    if(op==='*'){
+      const [p,q]=a;
+      if(isConst(p)){ const r=symInt(q,rules); if(!r) return null; rules.push('قاعدة الثابت المضروب'); return scale(r,num(p)); }
+      if(isConst(q)){ const r=symInt(p,rules); if(!r) return null; rules.push('قاعدة الثابت المضروب'); return scale(r,num(q)); }
+      const nm=n=>n.isFunctionNode?n.fn.name:'';
+      const pair=(f,g)=> (nm(p)===f&&nm(q)===g)||(nm(p)===g&&nm(q)===f);
+      if(pair('sec','tan')||pair('csc','cot')){
+        const fn=(nm(p)==='sec'||nm(p)==='csc')?p:q; const lc=linCoef(fn.args[0]);
+        if(lc){ const isSec=nm(fn)==='sec'; rules.push(isSec?'تكامل القاطع في الظل':'تكامل قاطع التمام في ظل التمام');
+          return [{c:(isSec?1:-1)/lc.a, b:(isSec?'\\sec':'\\csc')+'\\left('+T(fn.args[0])+'\\right)'}]; }
+      }
+      /* تعويض: p = k·g'(x) و q = دالة في g */
+      const trySub=(P,Q)=>{
+        let outer=null, g=null, kind='';
+        if(Q.isParenthesisNode) Q=Q.content;
+        if(Q.isOperatorNode && Q.op==='^' && isConst(Q.args[1])){ g=Q.args[0].isParenthesisNode?Q.args[0].content:Q.args[0]; kind='pow'; outer=num(Q.args[1]); if(Math.abs(outer+1)<1e-12) return null; }
+        else if(Q.isOperatorNode && Q.op==='^' && Q.args[0].isSymbolNode && Q.args[0].name==='e'){ g=Q.args[1]; kind='exp'; }
+        else if(Q.isFunctionNode && ['exp','sin','cos'].includes(Q.fn.name)){ g=Q.args[0]; kind=Q.fn.name; }
+        if(!g || isConst(g) || linCoef(g)) return null;
+        let dg; try{ dg=math.derivative(g,'x'); }catch(_){ return null; }
+        let r=null;
+        for(const xv of [0.31,0.77,1.13,1.9]){
+          const d=dg.evaluate({x:xv}), pv=P.evaluate({x:xv});
+          if(!Number.isFinite(d)||!Number.isFinite(pv)||Math.abs(d)<1e-9) return null;
+          const rv=pv/d; if(r===null) r=rv; else if(Math.abs(rv-r)>1e-7*Math.max(1,Math.abs(r))) return null;
+        }
+        rules.push('التعويض (u = '+g.toString()+')');
+        const G=T(g);
+        if(kind==='pow') return [{c:r/(outer+1), b:'\\left('+G+'\\right)^{'+fracTex(outer+1)+'}'}];
+        if(kind==='exp') return [{c:r, b:'e^{'+G+'}'}];
+        if(kind==='sin') return [{c:-r, b:'\\cos\\left('+G+'\\right)'}];
+        if(kind==='cos') return [{c:r, b:'\\sin\\left('+G+'\\right)'}];
+        return null;
+      };
+      return trySub(p,q) || trySub(q,p);
+    }
+    if(op==='/'){
+      if(isConst(a[1])){ const r=symInt(a[0],rules); if(!r) return null; rules.push('قاعدة الثابت المضروب'); return scale(r,1/num(a[1])); }
+      if(isConst(a[0])){
+        const c=num(a[0]); const lc=linCoef(a[1]);
+        if(lc){ rules.push('تكامل 1/x (اللوغاريتم الطبيعي)'); return [{c:c/lc.a, b:'\\ln\\left|'+T(a[1])+'\\right|'}]; }
+      }
+      return null;
+    }
+    if(op==='^'){
+      const [b0,e]=a; const b=b0.isParenthesisNode?b0.content:b0;
+      if(isConst(e)){
+        const n=num(e); const lc=linCoef(b);
+        if(lc && typeof n==='number'){
+          if(Math.abs(n+1)<1e-12){ rules.push('تكامل 1/x (اللوغاريتم الطبيعي)'); return [{c:1/lc.a, b:'\\ln\\left|'+T(b)+'\\right|'}]; }
+          rules.push('قاعدة القوة');
+          const isX = b.isSymbolNode;
+          return [{c:1/(lc.a*(n+1)), b:(isX?'x':'\\left('+T(b)+'\\right)')+'^{'+fracTex(n+1)+'}'}];
+        }
+        if(Math.abs(n-2)<1e-12 && b.isFunctionNode && (b.fn.name==='sec'||b.fn.name==='csc')){
+          const lc2=linCoef(b.args[0]);
+          if(lc2){ const sc=b.fn.name==='sec'; rules.push(sc?'تكامل مربع القاطع':'تكامل مربع قاطع التمام');
+            return [{c:(sc?1:-1)/lc2.a, b:(sc?'\\tan':'\\cot')+'\\left('+T(b.args[0])+'\\right)'}]; }
+        }
+        return null;
+      }
+      const lc=linCoef(e);
+      if(lc && isConst(b)){
+        const base=num(b);
+        if(b.isSymbolNode && b.name==='e'){ rules.push('تكامل e^x'); return [{c:1/lc.a, b:'e^{'+T(e)+'}'}]; }
+        if(base>0 && Math.abs(base-1)>1e-12){
+          rules.push('تكامل a^x');
+          return [{c:1/lc.a, b:'\\frac{'+T(b)+'^{'+T(e)+'}}{\\ln '+T(b)+'}'}];
+        }
+      }
+      return null;
+    }
+    return null;
+  }
+  if(node.isFunctionNode){
+    const name=node.fn.name, arg=node.args[0]; const lc=arg?linCoef(arg):null;
+    if(!lc) return null;
+    const u='\\left('+T(arg)+'\\right)', k=1/lc.a;
+    switch(name){
+      case 'sin': rules.push('تكامل الجيب'); return [{c:-k,b:'\\cos'+u}];
+      case 'cos': rules.push('تكامل جيب التمام'); return [{c:k,b:'\\sin'+u}];
+      case 'tan': rules.push('تكامل الظل'); return [{c:k,b:'\\ln\\left|\\sec'+u+'\\right|'}];
+      case 'sec': rules.push('تكامل القاطع'); return [{c:k,b:'\\ln\\left|\\sec'+u+'+\\tan'+u+'\\right|'}];
+      case 'exp': rules.push('تكامل e^x'); return [{c:k,b:'e^{'+T(arg)+'}'}];
+      case 'sqrt': rules.push('قاعدة القوة'); return [{c:2/(3*lc.a),b:'\\left('+T(arg)+'\\right)^{3/2}'}];
+    }
+  }
+  return null;
 }
 
 function runCalc(){
@@ -676,7 +813,7 @@ function runCalc(){
     return;
   }
   const m = math;
-  const expr = calcInput.value.trim();
+  const expr = normExpr(calcInput.value.trim());
   const mode = $('calcMode').value;
   const a = Number($('calcA').value);
   const b = Number($('calcB').value);
@@ -712,6 +849,19 @@ function runCalc(){
         <p>${label} التي أعادها المحرك:</p>
         <div class="formula-box">\\[ ${notation} = ${toLatex(simp)} \\]</div>
         <p class="muted">نتيجة رمزية مبسطة آليًا؛ راجع مجال الدالة قبل اعتمادها.</p>`;
+    }
+    else if(mode === 'integral_sym'){
+      const node = m.parse(expr);
+      const rules = [];
+      const terms = symInt(node, rules);
+      if(!terms) throw new Error('هذا التعبير خارج جدول قوانين التكامل المدعومة (قوى، 1/x، e^x، a^x، جيب، جيب تمام، ظل، قاطع، تعويض)');
+      const F = termsTex(terms);
+      const uniq = [...new Set(rules)];
+      html = `
+        <h3>تكامل غير محدد بقوانين الجدول</h3>
+        <div class="formula-box">\\[ \\int ${toLatex(expr)}\\,dx = ${F} + C \\]</div>
+        <p><b>القوانين المستخدمة:</b> ${uniq.join(' ، ')}</p>
+        <p class="muted">للتحقق: اشتق الناتج وقارنه بالدالة الأصلية (وضع "مشتقة أولى").</p>`;
     }
     else if(mode === 'integral'){
       const f = x => m.evaluate(expr, {x});
