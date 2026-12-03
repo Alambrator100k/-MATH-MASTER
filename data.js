@@ -17,6 +17,7 @@ const topics = [
   {id:'logdiff',name:'الاشتقاق اللوغاريتمي',en:'Logarithmic Differentiation',icon:'ln',source:'received',desc:'أخذ ln للطرفين عند وجود متغير في الأس.',sheets:'Sheet 3'},
   {id:'higher',name:'المشتقات العليا والرتب المتتابعة',en:'Higher Order Derivatives',icon:'∂ⁿ',source:'received',desc:'المشتقة الثانية والثالثة والنونية.',sheets:'صفحتا 19–22'},
   {id:'integration',name:'التكامل (القوانين الأساسية)',en:'Integration – Basic Formulas',icon:'∫',source:'received',desc:'قوانين التكامل غير المحدد: القوة، اللوغاريتمي والأسي، المثلثي، الثابت المضروب والتعويض.',sheets:'ملف قوانين التكامل'},
+  {id:'matrices',name:'المصفوفات والنظم الخطية',en:'Matrices & Linear Systems',icon:'▦',source:'mentioned',desc:'المصفوفات، المحددات، المعكوس، حل النظم الخطية، القيم والمتجهات الذاتية.',sheets:'مذكرة الماث كاملة'},
   {id:'lhopital',name:'قاعدة لوبيتال',en:"L’Hôpital's Rule",icon:'lim',source:'mentioned',desc:'النهايات غير المعينة وشروط التطبيق.',sheets:'بانتظار الورقة'},
   {id:'maclaurin',name:'متسلسلة ماكلورين',en:'Maclaurin Series',icon:'Σ',source:'mentioned',desc:'توسع تايلور حول الصفر.',sheets:'بانتظار الورقة'},
   {id:'taylor',name:'متسلسلة تايلور',en:'Taylor Series',icon:'T',source:'mentioned',desc:'التوسع حول نقطة عامة.',sheets:'بانتظار الورقة'}
@@ -32,6 +33,7 @@ const customLessonTabs = {
   implicit: ['افهم شكل السؤال','خطة الحل','القواعد بالعربي','مثال محلول','اختبر نفسك','ملخص ومراجعة'],
   parametric: ['افهم شكل السؤال','طريقة الحل','القانون بالعربي','مثال مطابق','المشتقة الثانية','ملخص ومراجعة'],
   integration: ['ما هو التكامل؟','القواعد الأساسية','اللوغاريتمي والأسي','المثلثية','الصور الخاصة','التعويض','أمثلة محلولة','أخطاء وملخص'],
+  matrices: ['المصفوفة وأنواعها','العمليات','المحددات','المعكوس','النظم الخطية','القيم الذاتية','أمثلة محلولة','أخطاء وملخص'],
   logdiff: ['متى أستخدمه؟','الخطوات بالترتيب','القانون المفتاح','مثال','تأكد من فهمك','ملخص']
 };
 
@@ -435,6 +437,82 @@ integration:[
 <p>للتحقق من أي نتيجة: اشتقها. ويمكنك أيضًا مقارنة التكامل المحدد بالآلة الحاسبة (وضع "تكامل محدد").</p>`
 ],
 
+matrices:[
+`<h3>ما هي المصفوفة وأنواعها؟</h3><p>المصفوفة جدول مستطيل من الأعداد مرتب في صفوف وأعمدة. حجمها <span dir="ltr">\\(m\\times n\\)</span> يعني <span dir="ltr">\\(m\\)</span> صفًا و<span dir="ltr">\\(n\\)</span> عمودًا، والعنصر <span dir="ltr">\\(a_{ij}\\)</span> يقع في الصف <span dir="ltr">\\(i\\)</span> والعمود <span dir="ltr">\\(j\\)</span>.</p>
+<div class="formula-box">\\[A=\\begin{bmatrix}a_{11}&a_{12}\\\\a_{21}&a_{22}\\end{bmatrix}\\quad\\text{حجمها }2\\times2\\]</div>
+<p><b>أهم الأنواع:</b></p>
+<ul><li><b>مصفوفة مربعة:</b> عدد الصفوف = عدد الأعمدة (<span dir="ltr">\\(m=n\\)</span>).</li>
+<li><b>مصفوفة قطرية:</b> مربعة وكل عنصر خارج القطر الرئيسي يساوي صفرًا (<span dir="ltr">\\(a_{ij}=0\\)</span> عندما <span dir="ltr">\\(i\\ne j\\)</span>).</li>
+<li><b>مصفوفة الوحدة <span dir="ltr">\\(I\\)</span>:</b> قطرية وعناصر قطرها كلها 1، وتُعامل معاملة الرقم 1 في الضرب: <span dir="ltr">\\(AI=IA=A\\)</span>.</li>
+<li><b>المصفوفة الصفرية:</b> كل عناصرها أصفار.</li>
+<li><b>المصفوفة المثلثية:</b> كل العناصر فوق القطر (أو تحته) أصفار.</li>
+<li><b>المصفوفة المنقولة <span dir="ltr">\\(A^T\\)</span>:</b> نبدّل الصفوف بالأعمدة.</li></ul>
+<div class="notice"><b>تنبيه:</b> المحدد والمعكوس والقيم الذاتية كلها تُعرَّف للمصفوفات المربعة فقط.</div>`,
+`<h3>العمليات على المصفوفات</h3>
+<p><b>الجمع والطرح:</b> بين مصفوفتين من نفس الحجم فقط، عنصرًا بعنصر.</p><div class="formula-box">\\[\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}+\\begin{bmatrix}5&0\\\\-1&2\\end{bmatrix}=\\begin{bmatrix}6&2\\\\2&6\\end{bmatrix}\\]</div>
+<p><b>الضرب في عدد:</b> نضرب كل عنصر في العدد.</p><div class="formula-box">\\[3\\begin{bmatrix}1&-2\\\\0&4\\end{bmatrix}=\\begin{bmatrix}3&-6\\\\0&12\\end{bmatrix}\\]</div>
+<p><b>ضرب مصفوفتين:</b> يُشترط أن يساوي عدد أعمدة الأولى عدد صفوف الثانية. العنصر <span dir="ltr">\\((AB)_{ij}\\)</span> = (الصف <span dir="ltr">\\(i\\)</span> من <span dir="ltr">\\(A\\)</span>) × (العمود <span dir="ltr">\\(j\\)</span> من <span dir="ltr">\\(B\\)</span>) بضرب العناصر المتقابلة وجمعها.</p>
+<div class="formula-box">\\[\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}5&6\\\\7&8\\end{bmatrix}=\\begin{bmatrix}1\\cdot5+2\\cdot7&1\\cdot6+2\\cdot8\\\\3\\cdot5+4\\cdot7&3\\cdot6+4\\cdot8\\end{bmatrix}=\\begin{bmatrix}19&22\\\\43&50\\end{bmatrix}\\]</div>
+<p><b>خواص مهمة:</b></p><div class="formula-box">\\[AB\\ne BA\\ (\\text{غالبًا})\\qquad (AB)^T=B^TA^T\\qquad (AB)C=A(BC)\\]</div>
+<div class="notice"><b>تنبيه:</b> ضرب المصفوفات ليس إبداليًا. لا تبدّل ترتيب الضرب أبدًا.</div>`,
+`<h3>المحددات (Determinants)</h3>
+<p>لكل مصفوفة مربعة <span dir="ltr">\\(A\\)</span> عدد يُسمى المحدد ويُكتب <span dir="ltr">\\(|A|\\)</span> أو <span dir="ltr">\\(\\det A\\)</span>.</p>
+<p><b>محدد 2×2:</b> حاصل ضرب القطر الرئيسي ناقص حاصل ضرب القطر الآخر.</p><div class="formula-box">\\[\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc\\]</div>
+<p><b>محدد 3×3:</b> نفك على الصف الأول بإشارات المصفوفة <span dir="ltr">\\(+\\ -\\ +\\)</span>.</p>
+<div class="formula-box">\\[\\begin{vmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{vmatrix}=a\\begin{vmatrix}e&f\\\\h&i\\end{vmatrix}-b\\begin{vmatrix}d&f\\\\g&i\\end{vmatrix}+c\\begin{vmatrix}d&e\\\\g&h\\end{vmatrix}\\]</div>
+<p><b>مثال:</b></p><div class="formula-box">\\[\\begin{vmatrix}1&2&3\\\\0&1&4\\\\5&6&0\\end{vmatrix}=1(0-24)-2(0-20)+3(0-5)=-24+40-15=1\\]</div>
+<p><b>خواص:</b></p><ul><li>تبديل صفين يغيّر إشارة المحدد.</li><li>إذا تساوى صفان (أو تناسبا) يكون المحدد صفرًا.</li><li><span dir="ltr">\\(|AB|=|A||B|\\)</span> و<span dir="ltr">\\(|A^T|=|A|\\)</span>.</li><li>محدد المصفوفة المثلثية = حاصل ضرب عناصر القطر.</li></ul>
+<div class="notice"><b>نصيحة:</b> اختر الصف أو العمود الذي به أكثر أصفار لتقليل العمل.</div>`,
+`<h3>المصفوفة المرافقة والمعكوس</h3>
+<p>المعكوس <span dir="ltr">\\(A^{-1}\\)</span> هو المصفوفة التي تحقق <span dir="ltr">\\(AA^{-1}=A^{-1}A=I\\)</span>. وهو موجود فقط إذا كان <span dir="ltr">\\(|A|\\ne0\\)</span>.</p>
+<div class="formula-box">\\[A^{-1}=\\frac{1}{|A|}\\,\\operatorname{adj}A\\]</div>
+<p><b>خطوات إيجاد <span dir="ltr">\\(\\operatorname{adj}A\\)</span>:</b></p>
+<ol><li>نحسب لكل عنصر <b>المعامل المرافق</b> <span dir="ltr">\\(C_{ij}=(-1)^{i+j}M_{ij}\\)</span> حيث <span dir="ltr">\\(M_{ij}\\)</span> محدد ما يتبقى بعد حذف الصف <span dir="ltr">\\(i\\)</span> والعمود <span dir="ltr">\\(j\\)</span>.</li>
+<li>نكوّن مصفوفة المعاملات المرافقة.</li><li>ننقلها (Transpose) فنحصل على <span dir="ltr">\\(\\operatorname{adj}A\\)</span>.</li></ol>
+<p><b>حالة 2×2 (اختصار):</b></p><div class="formula-box">\\[\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{bmatrix}d&-b\\\\-c&a\\end{bmatrix}\\]</div>
+<p><b>مثال:</b> <span dir="ltr">\\(A=\\begin{bmatrix}2&1\\\\4&3\\end{bmatrix}\\)</span> محددها <span dir="ltr">\\(2\\)</span>، إذن:</p>
+<div class="formula-box">\\[A^{-1}=\\frac12\\begin{bmatrix}3&-1\\\\-4&2\\end{bmatrix}=\\begin{bmatrix}\\tfrac32&-\\tfrac12\\\\-2&1\\end{bmatrix}\\]</div>
+<div class="notice"><b>خواص:</b> <span dir="ltr">\\((AB)^{-1}=B^{-1}A^{-1}\\)</span> و<span dir="ltr">\\(|A^{-1}|=\\dfrac1{|A|}\\)</span>.</div>`,
+`<h3>حل النظم الخطية</h3>
+<p>النظام الخطي يُكتب بصورة مصفوفية <span dir="ltr">\\(AX=B\\)</span>. له حل وحيد أو عدد لا نهائي من الحلول أو لا يوجد له حل.</p>
+<p><b>1) الحذف الجاوسي (Gauss):</b> نكوّن المصفوفة الممتدة <span dir="ltr">\\([A\\,|\\,B]\\)</span> ونطبق عمليات الصفوف (تبديل صفين، ضرب صف في عدد غير صفري، إضافة مضاعف صف إلى آخر) حتى تصبح مثلثية أو في الصورة الدرجية المختزلة.</p>
+<p><b>2) طريقة المعكوس:</b> إذا كان <span dir="ltr">\\(|A|\\ne0\\)</span> فإن</p><div class="formula-box">\\[X=A^{-1}B\\]</div>
+<p><b>3) قاعدة كرامر (Cramer):</b> لنظام مربع و<span dir="ltr">\\(|A|\\ne0\\)</span>:</p><div class="formula-box">\\[x_i=\\frac{|A_i|}{|A|}\\]</div>
+<p>حيث <span dir="ltr">\\(A_i\\)</span> هي <span dir="ltr">\\(A\\)</span> بعد استبدال العمود <span dir="ltr">\\(i\\)</span> بعمود الثوابت <span dir="ltr">\\(B\\)</span>.</p>
+<p><b>مثال (كرامر):</b> <span dir="ltr">\\(2x+y=5,\\ x+3y=10\\)</span></p>
+<div class="formula-box">\\[|A|=\\begin{vmatrix}2&1\\\\1&3\\end{vmatrix}=5,\\quad x=\\frac{\\begin{vmatrix}5&1\\\\10&3\\end{vmatrix}}{5}=\\frac{5}{5}=1,\\quad y=\\frac{\\begin{vmatrix}2&5\\\\1&10\\end{vmatrix}}{5}=\\frac{15}{5}=3\\]</div>
+<div class="notice"><b>حالات الحل:</b> إذا ظهر صف أصفار في الجانب الأيسر مع ثابت غير صفري في الأيمن فلا يوجد حل. وإذا قلّ عدد المعادلات المستقلة عن عدد المجاهيل فالحلول لا نهائية ونعبّر عنها بمعامل حر <span dir="ltr">\\(t\\)</span>.</div>`,
+`<h3>القيم الذاتية والمتجهات الذاتية</h3>
+<p>لمصفوفة مربعة <span dir="ltr">\\(A\\)</span>، العدد <span dir="ltr">\\(\\lambda\\)</span> قيمة ذاتية والمتجه <span dir="ltr">\\(v\\ne0\\)</span> متجه ذاتي إذا كان:</p>
+<div class="formula-box">\\[Av=\\lambda v\\]</div>
+<p>ولإيجادها نحل <b>المعادلة المميزة</b>:</p><div class="formula-box">\\[|A-\\lambda I|=0\\]</div>
+<p>ثم نعوّض كل قيمة <span dir="ltr">\\(\\lambda\\)</span> في <span dir="ltr">\\((A-\\lambda I)v=0\\)</span> ونحل النظام لإيجاد المتجه.</p>
+<p><b>مثال:</b> <span dir="ltr">\\(A=\\begin{bmatrix}4&1\\\\2&3\\end{bmatrix}\\)</span></p>
+<div class="formula-box">\\[\\begin{vmatrix}4-\\lambda&1\\\\2&3-\\lambda\\end{vmatrix}=\\lambda^2-7\\lambda+10=(\\lambda-2)(\\lambda-5)=0\\]</div>
+<ul><li><span dir="ltr">\\(\\lambda=5\\)</span>: <span dir="ltr">\\(-x+y=0\\)</span> فالمتجه <span dir="ltr">\\(c\\begin{bmatrix}1\\\\1\\end{bmatrix}\\)</span>.</li>
+<li><span dir="ltr">\\(\\lambda=2\\)</span>: <span dir="ltr">\\(2x+y=0\\)</span> فالمتجه <span dir="ltr">\\(c\\begin{bmatrix}1\\\\-2\\end{bmatrix}\\)</span>.</li></ul>
+<div class="notice"><b>للتحقق:</b> مجموع القيم الذاتية = أثر المصفوفة (مجموع القطر)، وحاصل ضربها = المحدد. هنا <span dir="ltr">\\(5+2=7=4+3\\)</span> و<span dir="ltr">\\(5\\cdot2=10=|A|\\)</span>.</div>
+<p><b>نظرية كيلي-هاملتون:</b> كل مصفوفة تحقق معادلتها المميزة. لمصفوفة 2×2:</p><div class="formula-box">\\[A^2-(\\operatorname{tr}A)\\,A+|A|\\,I=0\\]</div>
+<p>وتفيد في حساب القوى العليا. مثال: <span dir="ltr">\\(A=\\begin{bmatrix}-2&4\\\\-1&3\\end{bmatrix}\\)</span> أثرها 1 ومحددها <span dir="ltr">\\(-2\\)</span>، إذن <span dir="ltr">\\(A^2=A+2I\\)</span>.</p>`,
+`<h3>أمثلة محلولة</h3>
+<p><b>مثال 1: نظام 3×3 بالحذف.</b> <span dir="ltr">\\(x+y+z=6,\\ 2y+5z=-4,\\ 2x+5y-z=27\\)</span></p>
+<p>نطرح ضعف المعادلة الأولى من الثالثة: <span dir="ltr">\\(3y-3z=15\\Rightarrow y-z=5\\)</span>. نعوّض <span dir="ltr">\\(y=5+z\\)</span> في الثانية: <span dir="ltr">\\(10+2z+5z=-4\\Rightarrow z=-2\\)</span> ثم <span dir="ltr">\\(y=3\\)</span> و<span dir="ltr">\\(x=5\\)</span>.</p>
+<div class="formula-box">\\[(x,y,z)=(5,\\,3,\\,-2)\\]</div>
+<p><b>مثال 2: معكوس مصفوفة 3×3.</b> <span dir="ltr">\\(A=\\begin{bmatrix}1&2&3\\\\0&1&4\\\\5&6&0\\end{bmatrix}\\)</span> ومحددها 1، والمعاملات المرافقة تعطي بعد النقل:</p>
+<div class="formula-box">\\[A^{-1}=\\begin{bmatrix}-24&18&5\\\\20&-15&-4\\\\-5&4&1\\end{bmatrix}\\]</div>
+<p><b>مثال 3: قوة مصفوفة بكيلي-هاملتون.</b> <span dir="ltr">\\(A=\\begin{bmatrix}-2&4\\\\-1&3\\end{bmatrix}\\)</span> ومنها <span dir="ltr">\\(A^2=A+2I\\)</span>.</p>
+<div class="formula-box">\\[A^2=\\begin{bmatrix}-2&4\\\\-1&3\\end{bmatrix}+\\begin{bmatrix}2&0\\\\0&2\\end{bmatrix}=\\begin{bmatrix}0&4\\\\-1&5\\end{bmatrix}\\]</div>
+<p><b>مثال 4: محدد.</b> <span dir="ltr">\\(\\begin{vmatrix}2&-2\\\\4&3\\end{vmatrix}=2\\cdot3-(-2)(4)=6+8=14\\)</span></p>`,
+`<h3>أخطاء شائعة وملخص</h3>
+<ul><li>الخلط بين ضرب المصفوفات (<span dir="ltr">\\(AB\\ne BA\\)</span>) والضرب العادي.</li>
+<li>نسيان نقل مصفوفة المعاملات المرافقة (Transpose) عند حساب <span dir="ltr">\\(\\operatorname{adj}A\\)</span>.</li>
+<li>نسيان قاعدة الإشارات <span dir="ltr">\\((-1)^{i+j}\\)</span> عند فك المحدد.</li>
+<li>محاولة إيجاد معكوس مصفوفة محددها صفر.</li>
+<li>في 2×2: تبديل موضعي <span dir="ltr">\\(a,d\\)</span> وتغيير إشارتي <span dir="ltr">\\(b,c\\)</span> فقط، وليس العكس.</li>
+<li>عند ضرب صف في عدد في الحذف الجاوسي لا يجوز الضرب في صفر.</li></ul>
+<div class="formula-box">\\[|A|=ad-bc,\\quad A^{-1}=\\frac{\\operatorname{adj}A}{|A|},\\quad x_i=\\frac{|A_i|}{|A|},\\quad |A-\\lambda I|=0\\]</div>
+<div class="notice"><b>ملخص:</b> مصفوفة، محدد، معكوس، نظام خطي، قيم ذاتية. المحدد هو الاختبار: إن كان صفرًا فلا معكوس ولا حل وحيد.</div>`
+],
 lhopital:[
 `<h3>مقدمة قاعدة لوبيتال</h3>
 <p>تُستخدم القاعدة في حساب بعض النهايات عندما يؤدي التعويض المباشر إلى صورة غير معينة، وأشهرها <span dir="ltr">\\(\\dfrac{0}{0}\\)</span> أو <span dir="ltr">\\(\\dfrac{\\infty}{\\infty}\\)</span>.</p>`,
@@ -580,7 +658,21 @@ const laws = [
 ['تكامل القاطع في الظل','Sec·Tan','تكامل القاطع في الظل هو القاطع.','\\(\\int \\sec x\\tan x\\,dx=\\sec x+C\\)','عكس مشتقة القاطع.'],
 ['تكامل قاطع التمام في ظل التمام','Csc·Cot','تكامل قاطع التمام في ظل التمام هو سالب قاطع التمام.','\\(\\int \\csc x\\cot x\\,dx=-\\csc x+C\\)','عكس مشتقة قاطع التمام.'],
 ['قاعدة الثابت المضروب','Constant Multiple Rule','نُخرج الثابت خارج علامة التكامل.','\\(\\int k\\,f(x)\\,dx=k\\int f(x)\\,dx\\)','عندما تكون الدالة مضروبة في عدد ثابت.'],
-['التعويض','Substitution','نضع u=g(x) فيتحول التكامل إلى تكامل في u.','\\(\\int f(g(x))\\,g\'(x)\\,dx=\\int f(u)\\,du\\)','عندما تظهر دالة داخل دالة مع مشتقة الداخل.']
+['التعويض','Substitution','نضع u=g(x) فيتحول التكامل إلى تكامل في u.','\\(\\int f(g(x))\\,g\'(x)\\,dx=\\int f(u)\\,du\\)','عندما تظهر دالة داخل دالة مع مشتقة الداخل.'],
+['محدد 2×2','2×2 Determinant','حاصل ضرب القطر الرئيسي ناقص حاصل ضرب القطر الآخر.','\\(\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc\\)','لحساب محدد أي مصفوفة 2×2.'],
+['محدد 3×3 (الفك)','3×3 Determinant Expansion','نفك على الصف الأول بالإشارات + − + ونضرب كل عنصر في محدد ما يتبقى.','\\(|A|=a\\,M_{11}-b\\,M_{12}+c\\,M_{13}\\)','لحساب محدد 3×3.'],
+['المعامل المرافق','Cofactor','محدد المصفوفة بعد حذف الصف i والعمود j مضروبًا في (−1)^(i+j).','\\(C_{ij}=(-1)^{i+j}M_{ij}\\)','عند حساب المرافقة ومحدد 3×3.'],
+['معكوس المصفوفة','Matrix Inverse','المعكوس هو المرافقة مقسومة على المحدد، ويوجد فقط إذا كان المحدد لا يساوي صفرًا.','\\(A^{-1}=\\dfrac{1}{|A|}\\operatorname{adj}A\\)','لإيجاد معكوس مصفوفة مربعة.'],
+['معكوس 2×2','2×2 Inverse','نبدّل موضعي a وd ونغيّر إشارتي b وc ثم نقسم على المحدد.','\\(\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}^{-1}=\\dfrac{1}{ad-bc}\\begin{bmatrix}d&-b\\\\-c&a\\end{bmatrix}\\)','اختصار لمعكوس 2×2.'],
+['منقول حاصل الضرب','Transpose of a Product','منقول حاصل الضرب يعكس ترتيب العوامل.','\\((AB)^T=B^TA^T\\)','عند نقل حاصل ضرب مصفوفتين.'],
+['معكوس حاصل الضرب','Inverse of a Product','معكوس حاصل الضرب يعكس ترتيب المعكوسات.','\\((AB)^{-1}=B^{-1}A^{-1}\\)','عند عكس حاصل ضرب مصفوفتين.'],
+['محدد حاصل الضرب','Determinant of a Product','محدد حاصل الضرب هو حاصل ضرب المحددين.','\\(|AB|=|A|\\,|B|\\)','لحساب محدد حاصل ضرب دون ضربه.'],
+['قاعدة كرامر','Cramer\'s Rule','كل مجهول هو محدد المصفوفة بعد استبدال عموده بعمود الثوابت مقسومًا على محدد المعاملات.','\\(x_i=\\dfrac{|A_i|}{|A|}\\)','لنظام مربع محدده لا يساوي صفرًا.'],
+['حل النظام بالمعكوس','Solving by Inverse','إذا كان النظام AX=B والمحدد لا يساوي صفرًا فإن X=A⁻¹B.','\\(X=A^{-1}B\\)','عند حل نظام مربع بالمصفوفات.'],
+['المعادلة المميزة','Characteristic Equation','القيم الذاتية هي جذور محدد (A − λI) المساوي للصفر.','\\(|A-\\lambda I|=0\\)','لإيجاد القيم الذاتية.'],
+['المتجه الذاتي','Eigenvector','نعوّض كل قيمة ذاتية ونحل النظام المتجانس لإيجاد المتجه.','\\((A-\\lambda I)\\,v=0\\)','لإيجاد المتجهات الذاتية.'],
+['أثر ومحدد وقيم ذاتية','Trace & Determinant','مجموع القيم الذاتية يساوي الأثر، وحاصل ضربها يساوي المحدد.','\\(\\sum\\lambda_i=\\operatorname{tr}A,\\ \\prod\\lambda_i=|A|\\)','للتحقق من القيم الذاتية.'],
+['كيلي-هاملتون (2×2)','Cayley–Hamilton (2×2)','المصفوفة تحقق معادلتها المميزة.','\\(A^2-(\\operatorname{tr}A)A+|A|I=0\\)','لحساب قوى مصفوفة 2×2.']
 
 ];
 /* ============================================================
@@ -1077,7 +1169,48 @@ const quizBank = [
 
 {q:'\\(\\int 5\\,dx\\) تساوي:',
  o:['\\(5x+C\\)','\\(5+C\\)','\\(0\\)','\\(\\dfrac{5x^2}{2}+C\\)'],
- a:0, e:'قاعدة الثابت: \\(\\int c\\,dx=cx+C\\).'}
+ a:0, e:'قاعدة الثابت: \\(\\int c\\,dx=cx+C\\).'},
+
+// ===== أسئلة المصفوفات =====
+{q:'محدد المصفوفة \\(\\begin{bmatrix}2&1\\\\4&3\\end{bmatrix}\\) يساوي:',
+ o:['\\(2\\)','\\(10\\)','\\(-2\\)','\\(6\\)'],
+ a:0, e:'\\(ad-bc=2\\cdot3-1\\cdot4=2\\).'},
+
+{q:'معكوس المصفوفة \\(\\begin{bmatrix}2&1\\\\4&3\\end{bmatrix}\\) هو:',
+ o:['\\(\\dfrac12\\begin{bmatrix}3&-1\\\\-4&2\\end{bmatrix}\\)','\\(\\dfrac12\\begin{bmatrix}2&-1\\\\-4&3\\end{bmatrix}\\)','\\(\\begin{bmatrix}3&1\\\\4&2\\end{bmatrix}\\)','\\(2\\begin{bmatrix}3&-1\\\\-4&2\\end{bmatrix}\\)'],
+ a:0, e:'نبدّل \\(a\\) و\\(d\\) ونغيّر إشارتي \\(b\\) و\\(c\\) ثم نقسم على المحدد 2.'},
+
+{q:'أي مصفوفة لا يوجد لها معكوس؟',
+ o:['\\(\\begin{bmatrix}1&2\\\\2&4\\end{bmatrix}\\)','\\(\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\)','\\(\\begin{bmatrix}2&0\\\\0&3\\end{bmatrix}\\)','\\(\\begin{bmatrix}0&1\\\\1&0\\end{bmatrix}\\)'],
+ a:0, e:'محددها \\(1\\cdot4-2\\cdot2=0\\)، والمعكوس يتطلب محددًا لا يساوي صفرًا.'},
+
+{q:'إذا كانت \\(A\\) و\\(B\\) مصفوفتين مربعتين قابلتين للعكس فإن \\((AB)^{-1}\\) تساوي:',
+ o:['\\(B^{-1}A^{-1}\\)','\\(A^{-1}B^{-1}\\)','\\(A^{-1}+B^{-1}\\)','\\(\\dfrac{1}{AB}\\)'],
+ a:0, e:'معكوس حاصل الضرب يعكس الترتيب.'},
+
+{q:'إذا كان \\(|A|=3\\) و\\(|B|=-2\\) فإن \\(|AB|\\) تساوي:',
+ o:['\\(-6\\)','\\(1\\)','\\(6\\)','\\(-1\\)'],
+ a:0, e:'\\(|AB|=|A||B|=3\\cdot(-2)=-6\\).'},
+
+{q:'حل النظام \\(2x+y=5,\\ x+3y=10\\) بقاعدة كرامر هو:',
+ o:['\\(x=1,\\ y=3\\)','\\(x=3,\\ y=1\\)','\\(x=2,\\ y=1\\)','\\(x=5,\\ y=0\\)'],
+ a:0, e:'\\(|A|=5\\)، \\(x=5/5=1\\)، \\(y=15/5=3\\).'},
+
+{q:'القيم الذاتية للمصفوفة \\(\\begin{bmatrix}4&1\\\\2&3\\end{bmatrix}\\) هي:',
+ o:['\\(2,\\ 5\\)','\\(1,\\ 6\\)','\\(4,\\ 3\\)','\\(-2,\\ 5\\)'],
+ a:0, e:'\\(\\lambda^2-7\\lambda+10=0\\Rightarrow\\lambda=2,5\\). والتحقق: المجموع 7 = الأثر.'},
+
+{q:'المتجه الذاتي للمصفوفة \\(\\begin{bmatrix}4&1\\\\2&3\\end{bmatrix}\\) المقابل لـ \\(\\lambda=5\\) هو:',
+ o:['\\(c\\begin{bmatrix}1\\\\1\\end{bmatrix}\\)','\\(c\\begin{bmatrix}1\\\\-2\\end{bmatrix}\\)','\\(c\\begin{bmatrix}2\\\\1\\end{bmatrix}\\)','\\(c\\begin{bmatrix}0\\\\1\\end{bmatrix}\\)'],
+ a:0, e:'\\((A-5I)v=0\\) يعطي \\(-x+y=0\\) أي \\(x=y\\).'},
+
+{q:'مصفوفة \\(A\\) أثرها 1 ومحددها \\(-2\\). بحسب كيلي-هاملتون \\(A^2\\) تساوي:',
+ o:['\\(A+2I\\)','\\(A-2I\\)','\\(2I-A\\)','\\(-A-2I\\)'],
+ a:0, e:'\\(A^2-(\\operatorname{tr}A)A+|A|I=0\\Rightarrow A^2=A+2I\\).'},
+
+{q:'حاصل ضرب \\(\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}5&6\\\\7&8\\end{bmatrix}\\) يساوي:',
+ o:['\\(\\begin{bmatrix}19&22\\\\43&50\\end{bmatrix}\\)','\\(\\begin{bmatrix}5&12\\\\21&32\\end{bmatrix}\\)','\\(\\begin{bmatrix}23&34\\\\31&46\\end{bmatrix}\\)','\\(\\begin{bmatrix}19&43\\\\22&50\\end{bmatrix}\\)'],
+ a:0, e:'صف × عمود: \\(1\\cdot5+2\\cdot7=19\\)، \\(1\\cdot6+2\\cdot8=22\\)، \\(3\\cdot5+4\\cdot7=43\\)، \\(3\\cdot6+4\\cdot8=50\\).'}
 
 ];
 
@@ -1127,7 +1260,9 @@ const Q = {
   // تايلور إضافي
   new_taylor_a1:103, new_taylor_a2:104, new_taylor_ln_a1:105, new_taylor_e_a1:106,
   // تكامل
-  int_power:107, int_inv_x:108, int_ax:109, int_sin:110, int_tan:111, int_sec2:112, int_csc_cot:113, int_const_mult:114, int_subst_cos:115, int_subst_e3x:116, int_const:117
+  int_power:107, int_inv_x:108, int_ax:109, int_sin:110, int_tan:111, int_sec2:112, int_csc_cot:113, int_const_mult:114, int_subst_cos:115, int_subst_e3x:116, int_const:117,
+  // مصفوفات
+  mx_det2:118, mx_inv2:119, mx_singular:120, mx_inv_prod:121, mx_det_prod:122, mx_cramer:123, mx_eigval:124, mx_eigvec:125, mx_cayley:126, mx_mult:127
 };
 
 const lessonQuizzes = {
@@ -1187,6 +1322,9 @@ const lessonQuizzes = {
   ],
   integration: [
     Q.int_power, Q.int_inv_x, Q.int_ax, Q.int_sin, Q.int_tan, Q.int_sec2, Q.int_csc_cot, Q.int_const_mult, Q.int_subst_cos, Q.int_subst_e3x
+  ],
+  matrices: [
+    Q.mx_det2, Q.mx_inv2, Q.mx_singular, Q.mx_inv_prod, Q.mx_det_prod, Q.mx_cramer, Q.mx_eigval, Q.mx_eigvec, Q.mx_cayley, Q.mx_mult
   ],
   lhopital: [
     Q.lhopital, Q.lim_sinx_x,
