@@ -1457,6 +1457,62 @@ const videos = [
     desc: 'شرح متسلسلة تايلور وماكلورين وطريقة بناء المفكوك مع أمثلة.',
     type: 'series',
     ytId: '9usPhNSQihE'
+  },
+  {
+    id: 17,
+    title: 'العلاقة بين التفاضل والتكامل',
+    desc: 'شرح العلاقة بين التفاضل والتكامل (3:02 دقيقة).',
+    type: 'integration',
+    ytId: 'bdqRUxFJtUU'
+  },
+  {
+    id: 18,
+    title: 'أهم تطبيقات التكامل',
+    desc: 'أهم تطبيقات التكامل (3:55 دقيقة).',
+    type: 'integration',
+    ytId: 'lpz29sPqyTI'
+  },
+  {
+    id: 19,
+    title: 'أنواع التكامل (غير المحدد والمحدد)',
+    desc: 'الفرق بين التكامل غير المحدد والتكامل المحدد (5:17 دقيقة).',
+    type: 'integration',
+    ytId: 'fcyptsxcaBc'
+  },
+  {
+    id: 20,
+    title: 'قواعد التكامل الأساسية',
+    desc: 'شرح قواعد التكامل الأساسية مع أمثلة (15:13 دقيقة).',
+    type: 'integration',
+    ytId: 'XJW4TD-HPXA'
+  },
+  {
+    id: 21,
+    title: 'قاعدة تكامل قوس مرفوع لأس',
+    desc: 'تكامل قوس مرفوع لأس (قاعدة القوة العامة).',
+    type: 'integration',
+    ytId: 'YL_ihJEsJoA'
+  },
+  {
+    id: 22,
+    title: 'قاعدة تكامل الدالة الكسرية',
+    desc: 'تكامل الدوال الكسرية (36:41 دقيقة).',
+    type: 'integration',
+    ytId: 'Otyokwo_Ij8'
+  },
+  {
+    id: 23,
+    title: 'تكامل الدالة الكسرية التي مقامها جذر تربيعي',
+    desc: 'تكامل الدالة الكسرية التي مقامها جذر تربيعي (8:57 دقيقة).',
+    type: 'integration',
+    ytId: 'ryaw32ePVsc'
+  },
+  {
+    id: 24,
+    title: 'حل مسائل التكامل بالآلة الحاسبة',
+    desc: 'حل مسائل التكامل باستخدام الآلة الحاسبة (7:47 دقيقة).',
+    type: 'integration',
+    ytId: 'mb3YjOkSTMA'
   }
 ];
 
@@ -1465,5 +1521,5 @@ const videoTypeLabels = {
   all:'كل الأنواع', basic:'تفاضل أساسي', trig:'مثلثي', inverse:'مثلثي عكسي',
   chain:'قاعدة السلسلة', logexp:'أسّي ولوغاريتمي', hyper:'زائدي',
   implicit:'ضمني', parametric:'بارامتري', higher:'مشتقات عليا',
-  series:'متسلسلات', limits:'نهايات ولوبيتال'
+  series:'متسلسلات', limits:'نهايات ولوبيتال', integration:'تكامل'
 };
