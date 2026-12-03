@@ -857,13 +857,14 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
 <!-- CALCULATOR -->
 <section class="page" id="page-calculator">
   <h1 class="page-title">الآلة الحاسبة الرياضية</h1>
-  <p class="page-sub">اكتب التعبير، واختر العملية. النتائج تظهر كمعادلات منسقة.</p>
+  <p class="page-sub">اكتب التعبير، واختر العملية. النتائج تظهر كمعادلات منسقة. استخدم ln للوغاريتم الطبيعي و log10 للعشري، وفي التكامل غير المحدد اكتب مثل: 2*x*(x^2+1)^5</p>
   <div class="card calc">
     <label class="muted" for="calcMode">نوع العملية</label>
     <select class="field" id="calcMode" style="width:100%;margin:7px 0 12px">
       <option value="eval">حساب تعبير</option>
       <option value="derivative">مشتقة أولى رمزية</option>
       <option value="derivative2">مشتقة ثانية رمزية</option>
+      <option value="integral_sym">تكامل غير محدد (قوانين التكامل)</option>
       <option value="integral">تكامل محدد (سمبسون)</option>
       <option value="limit">نهاية عددية</option>
       <option value="solve">حل معادلة عدديًا</option>
@@ -888,6 +889,12 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
       <button class="btn" data-insert="ln(x)">ln</button>
       <button class="btn" data-insert="exp(x)">eˣ</button>
       <button class="btn" data-insert="pi">π</button>
+      <button class="btn" data-insert="x^2">x²</button>
+      <button class="btn" data-insert="1/x">1/x</button>
+      <button class="btn" data-insert="sec(x)">sec</button>
+      <button class="btn" data-insert="csc(x)">csc</button>
+      <button class="btn" data-insert="cot(x)">cot</button>
+      <button class="btn" data-insert="log10(x)">log₁₀</button>
     </div>
     <div class="calc-grid" id="calcKeys">
       <button data-insert="7">7</button><button data-insert="8">8</button><button data-insert="9">9</button><button class="op" data-insert="/">÷</button>
@@ -1047,3 +1054,4 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
 <!-- alambrator-footer --><div style="text-align:center;padding:14px 10px;margin:0;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#9ca3af;background:transparent;clear:both"><a href="https://alambrator100k.github.io/" style="color:#ef4444;text-decoration:none;letter-spacing:2px;font-weight:700" target="_self" rel="noopener">&#128081; ALAMBRATOR</a></div>
 </body>
 </html>
+
