@@ -439,7 +439,7 @@ integration:[
 
 matrices:[
 `<h3>ما هي المصفوفة وأنواعها؟</h3><p>المصفوفة جدول مستطيل من الأعداد مرتب في صفوف وأعمدة. حجمها <span dir="ltr">\\(m\\times n\\)</span> يعني <span dir="ltr">\\(m\\)</span> صفًا و<span dir="ltr">\\(n\\)</span> عمودًا، والعنصر <span dir="ltr">\\(a_{ij}\\)</span> يقع في الصف <span dir="ltr">\\(i\\)</span> والعمود <span dir="ltr">\\(j\\)</span>.</p>
-<div class="formula-box">\\[A=\\begin{bmatrix}a_{11}&a_{12}\\\\a_{21}&a_{22}\\end{bmatrix}\\quad\\text{حجمها }2\\times2\\]</div>
+<div class="formula-box">\\[A=\\begin{bmatrix}a_{11}&a_{12}\\\\a_{21}&a_{22}\\end{bmatrix}\\]</div>
 <p><b>أهم الأنواع:</b></p>
 <ul><li><b>مصفوفة مربعة:</b> عدد الصفوف = عدد الأعمدة (<span dir="ltr">\\(m=n\\)</span>).</li>
 <li><b>مصفوفة قطرية:</b> مربعة وكل عنصر خارج القطر الرئيسي يساوي صفرًا (<span dir="ltr">\\(a_{ij}=0\\)</span> عندما <span dir="ltr">\\(i\\ne j\\)</span>).</li>
@@ -453,7 +453,7 @@ matrices:[
 <p><b>الضرب في عدد:</b> نضرب كل عنصر في العدد.</p><div class="formula-box">\\[3\\begin{bmatrix}1&-2\\\\0&4\\end{bmatrix}=\\begin{bmatrix}3&-6\\\\0&12\\end{bmatrix}\\]</div>
 <p><b>ضرب مصفوفتين:</b> يُشترط أن يساوي عدد أعمدة الأولى عدد صفوف الثانية. العنصر <span dir="ltr">\\((AB)_{ij}\\)</span> = (الصف <span dir="ltr">\\(i\\)</span> من <span dir="ltr">\\(A\\)</span>) × (العمود <span dir="ltr">\\(j\\)</span> من <span dir="ltr">\\(B\\)</span>) بضرب العناصر المتقابلة وجمعها.</p>
 <div class="formula-box">\\[\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}5&6\\\\7&8\\end{bmatrix}=\\begin{bmatrix}1\\cdot5+2\\cdot7&1\\cdot6+2\\cdot8\\\\3\\cdot5+4\\cdot7&3\\cdot6+4\\cdot8\\end{bmatrix}=\\begin{bmatrix}19&22\\\\43&50\\end{bmatrix}\\]</div>
-<p><b>خواص مهمة:</b></p><div class="formula-box">\\[AB\\ne BA\\ (\\text{غالبًا})\\qquad (AB)^T=B^TA^T\\qquad (AB)C=A(BC)\\]</div>
+<p><b>خواص مهمة:</b> (الأولى تحدث غالبًا)</p><div class="formula-box">\\[AB\\ne BA\\qquad (AB)^T=B^TA^T\\qquad (AB)C=A(BC)\\]</div>
 <div class="notice"><b>تنبيه:</b> ضرب المصفوفات ليس إبداليًا. لا تبدّل ترتيب الضرب أبدًا.</div>`,
 `<h3>المحددات (Determinants)</h3>
 <p>لكل مصفوفة مربعة <span dir="ltr">\\(A\\)</span> عدد يُسمى المحدد ويُكتب <span dir="ltr">\\(|A|\\)</span> أو <span dir="ltr">\\(\\det A\\)</span>.</p>
