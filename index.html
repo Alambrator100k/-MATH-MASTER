@@ -707,6 +707,9 @@ body.f-system{font-family:system-ui,-apple-system,sans-serif}
   .video-list{grid-template-columns:1fr}
 }
 </style>
+<script>/* أوفلاين: تسجيل Service Worker عشان الموقع يفتح من غير نت بعد أول فتحة */
+(function(){if(!('serviceWorker' in navigator))return;try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});}catch(e){}})();
+</script>
 </head>
 
 <body class="th-dark f-Cairo">
